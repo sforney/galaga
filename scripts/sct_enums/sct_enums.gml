@@ -1,6 +1,6 @@
 //Testing switch: while true, dying costs no lives and the game never ends.
 //False is the real game, with lives and game over.
-#macro INFINITE_LIVES false
+#macro INFINITE_LIVES true
 
 //Writes a line to the Output window whenever a frame takes too long to draw
 #macro REPORT_SLOW_FRAMES false

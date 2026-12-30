@@ -100,6 +100,11 @@ function count_normal_stages(stage) {
 	return normal_stage;
 }
 
+/// From stage 8, enemies finish flying in with a tighter turn and race to their places
+function has_fast_entries(stage) {
+	return stage >= 8 && stage != 14 && !is_challenging_stage(stage);
+}
+
 /// How many bombs an enemy drops while flying in, if it's one that drops them
 function entry_bombs(stage) {
 	if(is_challenging_stage(stage)) {
@@ -204,6 +209,9 @@ function setup_stage(number) {
 	hits = 0; //enemies shot in a challenging stage
 	wave_hits = 0; //and in its current wave
 	enemies_left = 0;
+	special_timer = 0; //counts down while an enemy flashes; -1 once that's over
+	flasher = noone; //the enemy that is about to turn into scorpions
+	specials_left = 0; //scorpions still to shoot for the bonus
 	wave_pattern = 0;
 	bee_index = 0;
 	butterfly_index = 0;
@@ -303,11 +311,55 @@ function update_popups() {
 }
 
 function draw_popups() {
-	draw_set_halign(fa_center);
-	draw_set_valign(fa_middle);
-	draw_set_color(c_yellow);
 	for(var i = 0; i < array_length(popups); i++) {
-		draw_text(popups[i].x, popups[i].y, popups[i].text);
+		draw_score(popups[i].x, popups[i].y, popups[i].text);
+	}
+}
+
+/// Makes the shapes of the digits used in scores: seven rows each, 1 where it's lit.
+/// They match spr_400.
+function create_score_digits() {
+	global.score_digits = [
+		["0110", "1001", "1001", "1001", "1001", "1001", "0110"], //0
+		["010", "110", "010", "010", "010", "010", "111"],
+		["0110", "1001", "0001", "0010", "0100", "1000", "1111"],
+		["1110", "0001", "0001", "0110", "0001", "0001", "1110"],
+		["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+		["1111", "1000", "1110", "0001", "0001", "1001", "0110"], //5
+		["0110", "1000", "1000", "1110", "1001", "1001", "0110"],
+		["1111", "0001", "0001", "0010", "0010", "0100", "0100"],
+		["0110", "1001", "1001", "0110", "1001", "1001", "0110"],
+		["0110", "1001", "1001", "0111", "0001", "0001", "0110"]
+	];
+}
+
+/// Draws a score in small digits, centered on a spot
+/// @param {String} text The number to draw
+function draw_score(px, py, text) {
+	var shapes = [];
+	var width = -1; //there's a gap of one pixel between digits
+	for(var i = 1; i <= string_length(text); i++) {
+		var shape = global.score_digits[real(string_char_at(text, i))];
+		array_push(shapes, shape);
+		width += string_length(shape[0]) + 1;
+	}
+	
+	var color = (real(text) >= 1600) ? c_yellow : c_aqua;
+	var left = floor(px) - width div 2;
+	var top = floor(py) - 3;
+	for(var i = 0; i < array_length(shapes); i++) {
+		var shape = shapes[i];
+		var columns = string_length(shape[0]);
+		for(var row = 0; row < 7; row++) {
+			for(var column = 0; column < columns; column++) {
+				if(string_char_at(shape[row], column + 1) == "1") {
+					//one white pixel of the player's ship, colored in
+					draw_sprite_part_ext(spr_player_ship, 0, 7, 0, 1, 1,
+						left + column, top + row, 1, 1, color, 1);
+				}
+			}
+		}
+		left += columns + 1;
 	}
 }
 
@@ -396,6 +448,17 @@ function play_capture_sound() {
 function stop_beam_sound() {
 	stop_clip(obj_game.beam_clip);
 	obj_game.beam_clip = -1;
+}
+
+/// An enemy flashing before it turns into scorpions: 27.04 to 27.58 seconds
+function play_special_sound() {
+	stop_clip(obj_game.special_clip);
+	obj_game.special_clip = play_clip(27.04, 0.5);
+}
+
+function stop_special_sound() {
+	stop_clip(obj_game.special_clip);
+	obj_game.special_clip = -1;
 }
 
 /// The whistle of an enemy diving: 10.14 to 12.16 seconds

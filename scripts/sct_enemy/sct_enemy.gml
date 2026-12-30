@@ -5,6 +5,13 @@ function animate_enemy(sprite) {
 	var angle = direction;
 	image_speed = 0; //disable animation
 	sprite_index = sprite;
+	if(special) {
+		//there's only one picture of a scorpion, so turn that
+		image_index = 0;
+		image_yscale = 1;
+		image_angle = angle - 90;
+		exit;
+	}
 	if(angle >= 0 and angle < 180) {
 		image_yscale = 1;
 		if(angle >= 0 and angle < 7.5) {
@@ -75,6 +82,9 @@ function fly_home() {
 		fly_forward(home_speed);
 	} else {
 		cur_state = enemy_state.FORMATION;
+		if(special) {
+			become_usual();
+		}
 		stay_in_slot();
 		obj_formation.contents[formation_slot] = id;
 		alarm_set(1, 3); //start turning upright
@@ -154,6 +164,8 @@ function dive_start() {
 	var moves = global.boss_dive; //butterflies following a boss fly this too
 	if(capture_step == capture.PEEL_OFF) {
 		moves = [[1.5, 8.4375, 20]];
+	} else if(special) {
+		moves = global.special_dives[(obj_game.stage div 4) % 3];
 	} else if(object_index == obj_bee) {
 		moves = global.bee_dive;
 	} else if(object_index == obj_butterfly && !escorting) {
@@ -162,11 +174,18 @@ function dive_start() {
 	flight_start(moves, 90, side);
 	home_speed = 1.5;
 	climbing = false;
+	flying_fast = false;
+	fast_dives = 0;
 	obj_formation.contents[formation_slot] = noone;
 	alarm_set(1, -1); //stop turning upright
 	if(capture_step == capture.NONE) {
 		arm_bombs(dive_bombs(), 30);
 	}
+}
+
+/// @return {Bool} True for bees, and for anything while it's a scorpion
+function flies_like_bee() {
+	return special || object_index == obj_bee;
 }
 
 /// Dives again from the top of the screen without going back to formation
@@ -176,12 +195,27 @@ function dive_again() {
 	//come in heading away from the dive's side, then swing round into it
 	var moves = global.boss_again;
 	var lean = 29.5;
-	if(object_index == obj_bee) {
-		moves = global.bee_again;
+	flying_fast = obj_game.stage >= 12;
+	if(flies_like_bee()) {
+		moves = flying_fast ? global.bee_again_fast : global.bee_again;
 	} else if(object_index == obj_butterfly) {
 		moves = global.butterfly_again;
 		lean = 22.5;
+		if(flying_fast) {
+			//two fast dives, then a slow one
+			var turn = fast_dives % 3;
+			if(turn < 2) {
+				moves = global.butterfly_again_fast[turn];
+				lean = (turn == 0) ? 0 : 22.5;
+			}
+		}
+	} else if(flying_fast) {
+		moves = global.boss_again_fast;
 	}
+	if(flying_fast && object_index != obj_butterfly) {
+		lean = 22.5;
+	}
+	fast_dives++;
 	flight_start(moves, 270 - lean * flight_side, flight_side);
 	play_dive_sound();
 	arm_bombs(dive_bombs(), 30);
@@ -189,6 +223,10 @@ function dive_again() {
 
 /// Scores a kill. Enemies are worth more when they're not sitting in formation.
 function score_kill() {
+	if(special) {
+		add_points(160);
+		exit;
+	}
 	var resting = cur_state == enemy_state.FORMATION;
 	switch(object_index) {
 		case obj_bee:
@@ -234,10 +272,14 @@ function flight_finished() {
 				dive_again();
 				exit;
 			}
-		} else if(object_index == obj_bee && !climbing) {
+		} else if(flies_like_bee() && !climbing) {
 			//a bee underneath the player climbs home, unless it's in a frenzy
 			climbing = !obj_game.frenzy;
-			flight_start(climbing ? global.bee_climb : global.bee_leave, heading, flight_side);
+			var next = global.bee_climb;
+			if(!climbing) {
+				next = flying_fast ? global.bee_leave_fast : global.bee_leave;
+			}
+			flight_start(next, heading, flight_side);
 			exit;
 		}
 	}
@@ -252,7 +294,7 @@ function update_attacks() {
 	var alive = 0;
 	var flying = 0;
 	with(obj_enemy) {
-		if(hp > 0) {
+		if(hp > 0 && !breaking_away) {
 			alive++;
 			if(cur_state != enemy_state.FORMATION) {
 				flying++;
@@ -326,7 +368,7 @@ function launch_diver(kind) {
 /// @return {Bool} True for a living enemy that is settled in formation
 function is_ready_to_dive(enemy) {
 	return enemy != noone && enemy.cur_state == enemy_state.FORMATION &&
-		enemy.hp > 0 && enemy.alarm[1] <= 0;
+		enemy.hp > 0 && enemy.alarm[1] <= 0 && enemy != obj_game.flasher;
 }
 
 /// Decides how a boss attacks: every other one tries to capture the player's ship,
@@ -365,4 +407,112 @@ function can_capture() {
 		}
 	}
 	return possible;
+}
+
+/// Scorpions. Once in each stage from stage 4, when fewer than ten enemies are left,
+/// one starts flashing. If it isn't shot in time it turns into three scorpions. Runs
+/// once per frame from obj_game.
+function update_special() {
+	if(special_timer < 0 || !attacking || challenge || stage < 4 || game_over) {
+		exit;
+	}
+	if(special_timer == 0) {
+		if(enemies_left > 0 && enemies_left < 10) {
+			var found = find_flasher();
+			if(found != noone) {
+				flasher = found;
+				special_timer = 63;
+				play_special_sound();
+			}
+		}
+		exit;
+	}
+	
+	var ready = false;
+	if(instance_exists(flasher)) {
+		ready = flasher.hp > 0 && flasher.cur_state == enemy_state.FORMATION;
+	}
+	if(!ready) {
+		special_timer = -1; //shot in time
+		flasher = noone;
+		stop_special_sound();
+		exit;
+	}
+	special_timer--;
+	flasher.image_blend = ((special_timer div 16) % 2 == 0) ? c_red : c_white;
+	if(special_timer == 0) {
+		stop_special_sound();
+		if(obj_player.cur_state != player_state.ALIVE) {
+			special_timer = 31; //wait for the player to come back
+			exit;
+		}
+		with(flasher) {
+			become_special();
+			cur_state = enemy_state.START_DIVE;
+		}
+		play_dive_sound();
+		flasher = noone;
+		special_timer = -1;
+		specials_left = 3;
+	}
+}
+
+/// @return {Id.Instance} A bee sitting in formation, or else a butterfly, or noone
+function find_flasher() {
+	for(var i = 49; i >= 10; i--) {
+		if(is_ready_to_dive(obj_formation.contents[i])) {
+			return obj_formation.contents[i];
+		}
+	}
+	return noone;
+}
+
+/// Turns the calling enemy into a scorpion
+function become_special() {
+	special = true;
+	usual_sprites = [idle_sprite, move_sprite, hit_sprite, move_hit_sprite];
+	idle_sprite = spr_scorpion_idle;
+	move_sprite = spr_scorpion_idle;
+	hit_sprite = spr_scorpion_idle;
+	move_hit_sprite = spr_scorpion_idle;
+	sprite_index = spr_scorpion_idle;
+	image_blend = c_white;
+}
+
+/// Turns a scorpion that made it home back into what it was
+function become_usual() {
+	special = false;
+	idle_sprite = usual_sprites[0];
+	move_sprite = usual_sprites[1];
+	hit_sprite = usual_sprites[2];
+	move_hit_sprite = usual_sprites[3];
+	image_angle = 0;
+}
+
+/// Sends another scorpion out of the calling one. It flies away at the end.
+/// @param {Array} moves The follower's own flight
+function spawn_follower(moves) {
+	var start = {x: real_x, y: real_y, heading: heading, side: flight_side,
+		moves: moves, leaving: moves, fast: moves};
+	var bombs = bombs_left;
+	var delay = max(1, alarm[2]);
+	var follower = instance_create_layer(real_x, real_y, "Instances", object_index,
+		{cur_path: start, formation_slot: 0, breaking_away: true, bombs_left: 0});
+	with(follower) {
+		become_special();
+		arm_bombs(bombs, delay);
+	}
+}
+
+/// Gives a bonus for shooting all three scorpions
+function count_special_hit(px, py) {
+	with(obj_game) {
+		specials_left--;
+		if(specials_left == 0) {
+			var bonuses = [3000, 1000, 2000]; //in the same order as special_dives
+			var bonus = bonuses[(stage div 4) % 3];
+			add_points(bonus);
+			add_popup(px, py - 12, string(bonus));
+		}
+	}
 }

@@ -8,19 +8,21 @@ lives = 3;
 points = 0;
 game_over = false;
 create_flights();
+create_score_digits();
 
 high_score = load_high_score();
 next_extra_life = 20000;
 message = []; //lines of text for the middle of the screen
 message_timer = 0;
 saved_alarm = -1; //the wave alarm, while the game is paused
-setup_stage(1);
+setup_stage(8);
 
 boss_launches = 0;
 loose_ship = undefined; //a captured ship whose boss has been shot
 //clips from Sound10 that are playing, or -1 (see play_clip)
 beam_clip = -1;
 dive_clip = -1;
+special_clip = -1;
 dive_clip_left = 0; //frames until it has to stop
 formation_clip = -1;
 stray_ship = false; //true once one has got away, until it comes back

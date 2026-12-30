@@ -16,6 +16,9 @@ if (hp > 0) {
 	alarm_set(2, -1);
 	obj_formation.contents[formation_slot] = noone;
 	score_kill();
+	if(special) {
+		count_special_hit(x, y);
+	}
 	release_captive();
 	count_challenge_hit(x, y);
 	

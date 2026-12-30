@@ -115,7 +115,7 @@ function update_captured_ships() {
 			}
 			captive_x += (to_x - captive_x) * 0.25;
 			captive_y += (to_y - captive_y) * 0.25;
-			if(ship_was_shot(captive_x, captive_y)) {
+			if(ship_was_shot(captive_x, captive_y, cur_state == enemy_state.FORMATION)) {
 				captive = false;
 			} else {
 				ship_hits_player(captive_x, captive_y);
@@ -204,8 +204,9 @@ function update_returning_ship(ship) {
 	}
 }
 
+/// @param {Bool} resting True if the ship is sitting in formation, where it is worth less
 /// @return {Bool} True if a bullet has just destroyed the captured ship at this spot
-function ship_was_shot(ship_x, ship_y) {
+function ship_was_shot(ship_x, ship_y, resting = false) {
 	var shot = false;
 	with(obj_bullet) {
 		if(!shot && abs(x - ship_x) < 8 && abs(y - ship_y) < 9) {
@@ -216,8 +217,12 @@ function ship_was_shot(ship_x, ship_y) {
 	if(shot) {
 		instance_create_layer(ship_x, ship_y, "Instances", obj_enemy_explosion);
 		audio_play_sound(snd_explosion, 0, false);
-		add_points(1000);
-		add_popup(ship_x, ship_y, "1000");
+		if(resting) {
+			add_points(500);
+		} else {
+			add_points(1000);
+			add_popup(ship_x, ship_y, "1000");
+		}
 	}
 	return shot;
 }

@@ -19,6 +19,7 @@ if(game_over && keyboard_check_pressed(vk_enter)) {
 
 if(wave_pattern > 0) {
 	update_attacks();
+	update_special();
 	update_stage();
 }
 if(message_timer > 0) {

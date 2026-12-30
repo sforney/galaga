@@ -11,7 +11,8 @@ enum lasts_until {
 	AIMED = -3, //turning time depends on where the player is
 	OFF_SCREEN = -4, //past any edge of the screen
 	IN_BEAM_RANGE = -5, //low enough for a boss to use its beam
-	AT_PLAYER = -6 //turning time for a breakaway, from a list in the move
+	AT_PLAYER = -6, //turning time for a breakaway, from a list in the move
+	SPLIT = -7 //not a move at all: sends out a follower with its own list of moves
 }
 
 /// Sets up every flight in the game. Turns are written for the left side; the
@@ -19,7 +20,8 @@ enum lasts_until {
 function create_flights() {
 	//entry flights: each is a pair, [from the left, from the right]
 	//down from the top, across the screen, then loop back up
-	//the second list is how a breakaway carries on instead of joining the formation
+	//the second list is how a breakaway carries on instead of joining the formation, and
+	//the third is a tighter, faster finish for later stages
 	global.entry_top = flight_pair(106, -8, 270, [
 		[2.5, 0, 8],
 		[2.5, 2.109, 22],
@@ -30,6 +32,9 @@ function create_flights() {
 		[2.5, 7.031, 19],
 		[2.5, 7.031, lasts_until.AT_PLAYER, [13, 11, 10, 8, 6, 4, 3, 1]],
 		[2.5, -0.352, lasts_until.OFF_SCREEN]
+	], [
+		[2.5, -5.625, 2],
+		[4, -9.844, 24]
 	]);
 	//in from the side, climbing, then one full loop
 	global.entry_side = flight_pair(-8, 252, 0, [
@@ -43,6 +48,9 @@ function create_flights() {
 		[2.5, 7.734, lasts_until.AT_PLAYER, [13, 12, 10, 8, 6, 4, 3, 1]],
 		[2.5, -1.406, 48],
 		[2.5, 0, lasts_until.OFF_SCREEN]
+	], [
+		[2.5, 7.734, 24],
+		[4, 13.711, 14]
 	]);
 	
 	//the same two flights for enemies flying two abreast, one on the inside of the
@@ -58,6 +66,9 @@ function create_flights() {
 		[2.5, 5.625, lasts_until.AT_PLAYER, [26, 24, 21, 16, 12, 8, 5, 3]],
 		[2.5, -0.703, 48],
 		[2.5, 0, lasts_until.OFF_SCREEN]
+	], [
+		[2.5, -5.625, 8],
+		[3, -11.25, 16]
 	]);
 	global.entry_top_outside = flight_pair(106, -8, 270, [
 		[2.5, 0, 8],
@@ -70,6 +81,9 @@ function create_flights() {
 		[2.5, 5.625, lasts_until.AT_PLAYER, [34, 32, 30, 27, 24, 21, 18, 16]],
 		[2.5, -0.703, 48],
 		[2.5, 0, lasts_until.OFF_SCREEN]
+	], [
+		[4, -5.625, 8],
+		[6, -11.25, 16]
 	]);
 	global.entry_side_outside = flight_pair(-8, 252, 0, [
 		[2.5, 0, 4],
@@ -82,6 +96,9 @@ function create_flights() {
 		[4, 7.734, lasts_until.AT_PLAYER, [12, 11, 10, 8, 6, 4, 2, 1]],
 		[2.5, -0.703, 48],
 		[2.5, 0, lasts_until.OFF_SCREEN]
+	], [
+		[4, 7.734, 21],
+		[6, 11.25, 20]
 	]);
 	global.entry_side_inside = flight_pair(-8, 236, 0, [
 		[2.5, 0, 4],
@@ -94,6 +111,9 @@ function create_flights() {
 		[2.5, 0.703, 32],
 		[2.5, -1.406, 18],
 		[2.5, 0, lasts_until.OFF_SCREEN]
+	], [
+		[2.5, 7.734, 21],
+		[4, 11.25, 20]
 	]);
 	
 	//challenging stages: fly through without stopping. There are eight layouts, and
@@ -363,21 +383,111 @@ function create_flights() {
 	];
 	global.boss_dive = array_concat([[1.5, 8.4375, 20]], boss_swoop);
 	global.boss_again = array_concat([[1.5, 0.703, 32]], boss_swoop);
+	
+	//from stage 12, enemies that attack non-stop fly these faster dives
+	global.bee_again_fast = [
+		[2.5, 2.8125, 30],
+		[2.5, 0, 25],
+		[2.5, -2.8125, 22],
+		[2.5, 0, lasts_until.LOW],
+		[2.5, -3.164, 38]
+	];
+	global.bee_leave_fast = [[2.5, -5.625, 10], [2.5, -3.867, 49], [2.5, 0, lasts_until.OFF_BOTTOM]];
+	global.butterfly_again_fast = [ //two different ones, taking turns
+		[
+			[2.5, 2.8125, 16],
+			[2.5, 0, 35],
+			[2.5, -2.8125, 15],
+			[2.5, 0, lasts_until.OFF_BOTTOM]
+		], [
+			[2.5, 2.8125, 32],
+			[2.5, 0, 8],
+			[2.5, -2.8125, lasts_until.AIMED, [54, 51, 47, 43, 36, 40, 33, 26]],
+			[2.5, 2.8125, 24],
+			[2.5, -2.8125, 24],
+			[2.5, 0, lasts_until.OFF_BOTTOM]
+		]
+	];
+	global.boss_again_fast = [
+		[2.5, 1.406, 26],
+		[2.5, 1.055, 29],
+		[2.5, 9.141, 37],
+		[2.5, 1.055, 16],
+		[2.5, -1.055, 72],
+		[2.5, 0, lasts_until.OFF_BOTTOM]
+	];
+	
+	//scorpions: one enemy splits into three. The leader ends up underneath the player,
+	//like a bee, and the followers fly away.
+	var leader_swoop = [
+		[1.5, -1.758, 38],
+		[1.5, 0, lasts_until.LOW],
+		[1.5, -2.109, 60],
+		[1.5, -2.8125, 16]
+	];
+	var follower_swoop = [
+		[1.5, -1.758, 38],
+		[1.5, 0, lasts_until.LOW],
+		[1.5, -2.109, 24],
+		[1.5, 0, lasts_until.OFF_SCREEN]
+	];
+	var in_line = array_concat([[1.5, 0, 44]], follower_swoop);
+	var outer = array_concat([[1.5, 0, 16], [1.5, 8.4375, 11], [1.5, 0, 34]], follower_swoop);
+	var middle = array_concat([[1.5, 0, 8], [1.5, 8.4375, 11], [1.5, 0, 40]], follower_swoop);
+	var dart = [
+		[1.5, -10.547, lasts_until.AIMED, [9, 8, 7, 6, 5, 4, 3, 2]],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	];
+	global.special_dives = [
+		//stages 12 to 14: the followers dart straight at the player
+		array_concat([
+			[1.5, 8.4375, 30],
+			[1.5, 0, 20],
+			[0, 0, lasts_until.SPLIT, dart],
+			[1.5, 0, 8],
+			[0, 0, lasts_until.SPLIT, dart],
+			[1.5, 0, 24]
+		], leader_swoop),
+		//stages 4 to 6: one behind the other
+		array_concat([
+			[1.5, 8.4375, 30],
+			[1.5, 0, 8],
+			[0, 0, lasts_until.SPLIT, in_line],
+			[0, 0, 10],
+			[0, 0, lasts_until.SPLIT, in_line],
+			[0, 0, 10],
+			[1.5, 0, 44]
+		], leader_swoop),
+		//stages 8 to 10: side by side
+		array_concat([
+			[1.5, 8.4375, 19],
+			[0, 0, lasts_until.SPLIT, outer],
+			[0, 0, 8],
+			[0, 0, lasts_until.SPLIT, middle],
+			[0, 0, 8],
+			[1.5, 8.4375, 11],
+			[1.5, 0, 52]
+		], leader_swoop)
+	];
 }
 
 /// Makes an entry flight and its mirror image
 /// @param {Real} keep How many of the moves a breakaway shares before it peels off
 /// @param {Array} breakaway The moves a breakaway makes from then on
+/// @param {Array} finish A faster way to finish, for later stages
 /// @return {Array} [from the left, from the right]
-function flight_pair(px, py, start_heading, moves, keep = 0, breakaway = []) {
+function flight_pair(px, py, start_heading, moves, keep = 0, breakaway = [], finish = []) {
 	var leaving = [];
 	for(var i = 0; i < keep; i++) {
 		array_push(leaving, moves[i]);
 	}
+	var fast = array_concat(leaving, finish);
 	leaving = array_concat(leaving, breakaway);
 	return [
-		{x: px, y: py, heading: start_heading, side: 1, moves: moves, leaving: leaving},
-		{x: room_width - px, y: py, heading: 180 - start_heading, side: -1, moves: moves, leaving: leaving}
+		{x: px, y: py, heading: start_heading, side: 1, moves: moves,
+			leaving: leaving, fast: fast},
+		{x: room_width - px, y: py, heading: 180 - start_heading, side: -1, moves: moves,
+			leaving: leaving, fast: fast}
 	];
 }
 
@@ -410,10 +520,18 @@ function flight_next_move() {
 		exit;
 	}
 	flight_left = flight[flight_index][2];
+	if(flight_left == lasts_until.SPLIT) {
+		spawn_follower(flight[flight_index][3]);
+		flight_next_move();
+		exit;
+	}
 	if(flight_left == lasts_until.AIMED) {
 		//the further the player is behind it, the longer it keeps turning
 		var ahead = (obj_player.x - real_x) * flight_side;
 		var frames = [65, 61, 56, 52, 42, 40, 38, 36];
+		if(array_length(flight[flight_index]) > 3) {
+			frames = flight[flight_index][3];
+		}
 		flight_left = frames[clamp(floor((ahead + 96) / 24), 0, 7)];
 	} else if(flight_left == lasts_until.AT_PLAYER) {
 		//the nearer the player is to the side it came from, the longer it turns
