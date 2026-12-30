@@ -70,17 +70,22 @@ function animate_enemy(sprite) {
 /// the formation keeps moving while the enemy is on its way.
 function fly_home() {
 	var slot = obj_formation.formation_coords[formation_slot];
-	if(point_distance(x, y, slot.x_form, slot.y_form) > home_speed) {
-		direction = point_direction(x, y, slot.x_form, slot.y_form);
-		x += lengthdir_x(home_speed, direction);
-		y += lengthdir_y(home_speed, direction);
+	if(point_distance(real_x, real_y, slot.x_form, slot.y_form) > home_speed) {
+		heading = point_direction(real_x, real_y, slot.x_form, slot.y_form);
+		fly_forward(home_speed);
 	} else {
-		x = slot.x_form;
-		y = slot.y_form;
 		cur_state = enemy_state.FORMATION;
+		stay_in_slot();
 		obj_formation.contents[formation_slot] = id;
 		alarm_set(1, 3); //start turning upright
 	}
+}
+
+/// Moves with the formation
+function stay_in_slot() {
+	var slot = obj_formation.formation_coords[formation_slot];
+	x = floor(slot.x_form);
+	y = floor(slot.y_form);
 }
 
 /// Turns an enemy in formation one notch towards facing up
@@ -94,106 +99,59 @@ function enter_formation() {
 
 /// Peels out of formation and dives
 /// @param {Bool} reverse True to peel off to the right instead of the left
-function dive_path_create(reverse) {
-	dive_side = reverse ? -1 : 1;
-	var path = dive_path_new();
-	var pen = {x: x, y: y, heading: 90};
-	var peel = 30;
-	if(object_index == obj_butterfly) {
-		peel = 29;
-	} else if(object_index == obj_boss) {
-		peel = 20;
+function dive_start(reverse) {
+	var moves = global.boss_dive;
+	if(object_index == obj_bee) {
+		moves = global.bee_dive;
+	} else if(object_index == obj_butterfly) {
+		moves = global.butterfly_dive;
 	}
-	flight_move(path, pen, 1.5, 8.4375 * dive_side, peel, false);
-	dive_path_finish(path, pen);
-}
-
-/// Dives again from the top of the screen without going back to formation
-function dive_path_again() {
-	var path = dive_path_new();
-	//come in heading away from the dive's side, then swing round into it
-	var lean = (object_index == obj_butterfly) ? 22.5 : 29.5;
-	var pen = {x: x, y: y, heading: 270 - lean * dive_side};
-	if(object_index == obj_boss) {
-		flight_move(path, pen, 1.5, 0.703 * dive_side, 32, false);
-	} else {
-		flight_move(path, pen, 1.5, 0.352 * dive_side, 40, false);
-		flight_move(path, pen, 1.5, 3.516 * dive_side, object_index == obj_bee ? 24 : 21, false);
-	}
-	dive_path_finish(path, pen);
-}
-
-/// Starts an empty dive path at the enemy's position
-function dive_path_new() {
-	var path = path_add();
-	path_set_kind(path, 0);
-	path_set_closed(path, false);
-	path_add_point(path, x, y, 100);
-	return path;
-}
-
-/// Adds the main part of the dive, which is different for each kind of enemy,
-/// then starts it
-function dive_path_finish(path, pen) {
-	var side = dive_side;
-	var spd = 1.5;
-	switch(object_index) {
-		case obj_bee:
-			flight_move(path, pen, spd, 0, 52, false);
-			flight_move(path, pen, spd, -1.758 * side, 38, false);
-			//straight down to just above the player
-			while(pen.y < 230) {
-				flight_step(path, pen, spd, 0, false);
-			}
-			//swing around underneath
-			flight_move(path, pen, spd, -2.109 * side, 60, false);
-			flight_move(path, pen, spd, -2.8125 * side, 16, false);
-			if(obj_game.frenzy) {
-				//keep turning and drop off the bottom
-				flight_move(path, pen, spd, -2.109 * side, 92, false);
-				flight_off_bottom(path, pen, spd);
-			} else {
-				//climb back up
-				flight_move(path, pen, spd, 0, 64, false);
-			}
-			break;
-		case obj_butterfly:
-			flight_move(path, pen, spd, 0, 40, false);
-			//the further the player is behind it, the longer it keeps turning
-			var ahead = (obj_player.x - pen.x) * side;
-			var swing = [65, 61, 56, 52, 42, 40, 38, 36];
-			flight_move(path, pen, spd, -2.109 * side, swing[clamp(floor((ahead + 96) / 24), 0, 7)], false);
-			//weave on the way down
-			flight_move(path, pen, spd, 1.406 * side, 48, false);
-			flight_move(path, pen, spd, -1.406 * side, 48, false);
-			flight_off_bottom(path, pen, spd);
-			break;
-		default: //boss
-			flight_move(path, pen, spd, 1.055 * side, 42, false);
-			flight_move(path, pen, spd, 5.625 * side, 64, false); //one full loop
-			flight_move(path, pen, spd, 0.352 * side, 32, false);
-			flight_move(path, pen, spd, -0.703 * side, 113, false);
-			flight_off_bottom(path, pen, spd);
-	}
-	
+	flight_start(moves, 90, reverse ? -1 : 1);
+	home_speed = 1.5;
+	climbing = false;
+	obj_formation.contents[formation_slot] = noone;
 	alarm_set(1, -1); //stop turning upright
 	alarm_set(2, 30);
 	alarm_set(4, 50);
-	cur_path = path;
-	owns_path = true;
-	home_speed = 1.7;
-	obj_formation.contents[formation_slot] = noone;
-	path_start(path, 3, path_action_stop, true);	
 }
 
-/// Carries on in a straight line until below the bottom of the screen
-function flight_off_bottom(path, pen, spd) {
-	repeat(300) {
-		if(pen.y > room_height + 12) {
-			break;
-		}
-		flight_step(path, pen, spd, 0, false);
+/// Dives again from the top of the screen without going back to formation
+function dive_again() {
+	//come in heading away from the dive's side, then swing round into it
+	var moves = global.boss_again;
+	var lean = 29.5;
+	if(object_index == obj_bee) {
+		moves = global.bee_again;
+	} else if(object_index == obj_butterfly) {
+		moves = global.butterfly_again;
+		lean = 22.5;
 	}
+	flight_start(moves, 270 - lean * flight_side, flight_side);
+	alarm_set(2, 30);
+	alarm_set(4, 50);
+}
+
+/// Decides what to do when an entry flight or part of a dive finishes
+function flight_finished() {
+	if(cur_state == enemy_state.DIVE) {
+		if(y > room_height) {
+			//went off the bottom, so come back in at the top above its own column
+			x = floor(obj_formation.formation_coords[formation_slot].x_form);
+			y = -10;
+			real_x = x;
+			real_y = y;
+			if(obj_game.frenzy) {
+				dive_again();
+				exit;
+			}
+		} else if(object_index == obj_bee && !climbing) {
+			//a bee underneath the player climbs home, unless it's in a frenzy
+			climbing = !obj_game.frenzy;
+			flight_start(climbing ? global.bee_climb : global.bee_leave, heading, flight_side);
+			exit;
+		}
+	}
+	cur_state = enemy_state.FORMATION_TRANSITION;
 }
 
 /// Runs once per frame from obj_game. Each kind of enemy has its own launch timer,

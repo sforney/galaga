@@ -1,12 +1,12 @@
 /// @description Insert description here
 // You can write your code in this editor
-//true only when cur_path was made with path_add() for this enemy
-owns_path = false;
 //how fast it flies to its slot, in pixels per frame
-home_speed = 3;
-//which way it peels off: 1 for left, -1 for right
-dive_side = 1;
-path_start(cur_path, 3, path_action_stop, true);
+home_speed = 2.5;
+climbing = false;
+//cur_path is one of the entry flights from create_flights()
+x = cur_path.x;
+y = cur_path.y;
+flight_start(cur_path.moves, cur_path.heading, cur_path.side);
 
 
 

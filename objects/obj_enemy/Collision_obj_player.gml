@@ -9,7 +9,6 @@ if(hp > 0 && obj_player.cur_state == player_state.ALIVE) {
 	} else {
 		sprite_index = hit_sprite;
 	}
-	release_path();
 	alarm_set(0, 4);
 	//handled here so the result doesn't depend on which object's event runs first
 	with(obj_player) {

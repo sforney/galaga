@@ -11,8 +11,7 @@ if (hp > 0) {
 	audio_play_sound(damaged_sound, 0, false);
 } else {
 	instance_create_layer(x, y, "Instances", obj_enemy_explosion);
-	//a dead enemy must not keep flying, rotating or shooting
-	release_path();
+	//a dead enemy must not keep turning or shooting
 	alarm_set(1, -1);
 	alarm_set(2, -1);
 	alarm_set(4, -1);

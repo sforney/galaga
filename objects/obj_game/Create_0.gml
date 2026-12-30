@@ -7,7 +7,7 @@ boss_slots = [4, 5, 3, 6];
 lives = 3;
 points = 0;
 game_over = false;
-create_entry_flights();
+create_flights();
 
 attack = attack_settings();
 attacking = false; //true once every wave has arrived
