@@ -4,10 +4,11 @@ if(irandom(number + breakaways - 1) < breakaways) {
 	spawn_breakaway(spawn_obj);
 	breakaways--;
 } else {
-	if(mixed && number % 2 == 1) {
-		spawn_enemy(obj_boss);
+	//take turns between the two kinds, starting with the first
+	if(number % 2 == 0) {
+		spawn_enemy(spawn_obj, path);
 	} else {
-		spawn_enemy(spawn_obj);
+		spawn_enemy(second_obj, second_path);
 	}
 	number--;
 }

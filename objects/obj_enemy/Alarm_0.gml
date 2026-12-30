@@ -14,11 +14,10 @@ if (hp > 0) {
 	//a dead enemy must not keep turning or shooting
 	alarm_set(1, -1);
 	alarm_set(2, -1);
-	alarm_set(4, -1);
 	obj_formation.contents[formation_slot] = noone;
 	score_kill();
 	release_captive();
-	obj_game.hits++;
+	count_challenge_hit(x, y);
 	
 	if audio_is_playing(die_sound) {
 		audio_stop_sound(die_sound);

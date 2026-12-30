@@ -12,6 +12,7 @@ if(beam_step > 10) {
 	retracting = true;
 	alarm_set(0, 60);
 } else if(beam_step == 0) {
+	stop_beam_sound();
 	instance_destroy();
 } else {
 	alarm_set(0, 12);

@@ -106,6 +106,44 @@ function enter_formation() {
 	return abs(to_turn) <= 15;
 }
 
+/// Gets the calling enemy ready to drop bombs
+/// @param {Real} bombs How many
+/// @param {Real} delay Frames until the first one
+function arm_bombs(bombs, delay) {
+	bombs_left = bombs;
+	alarm_set(2, bombs > 0 ? delay : -1);
+}
+
+/// Drops a bomb, unless the enemy is too low, there are too many bombs already or
+/// there's nobody to aim at. Either way, that's one fewer left to drop.
+function drop_bomb() {
+	if(hp > 0 && cur_state != enemy_state.FORMATION && y <= 170 &&
+		obj_player.cur_state == player_state.ALIVE && instance_number(obj_enemy_bullet) < 8) {
+		instance_create_layer(x, y, "Instances", obj_enemy_bullet);
+	}
+	bombs_left--;
+	if(bombs_left > 0) {
+		alarm_set(2, 20);
+	}
+}
+
+/// How many bombs a diving enemy drops: more in later stages, and more as the
+/// stage empties out
+function dive_bombs() {
+	//with 0-9 enemies left, 10-19, 20-29, 30-39, and all 40
+	var amounts = [
+		[2, 2, 1, 1, 2],
+		[2, 2, 2, 1, 3],
+		[3, 2, 2, 1, 3],
+		[3, 2, 2, 2, 3],
+		[3, 3, 2, 2, 4],
+		[4, 3, 2, 2, 4],
+		[4, 3, 3, 2, 4]
+	];
+	var row = amounts[obj_game.attack.bomb_level];
+	return row[min(obj_game.enemies_left div 10, 4)];
+}
+
 /// Peels out of formation and dives
 function dive_start() {
 	//towards the nearest side of the screen, unless following a boss
@@ -127,8 +165,7 @@ function dive_start() {
 	obj_formation.contents[formation_slot] = noone;
 	alarm_set(1, -1); //stop turning upright
 	if(capture_step == capture.NONE) {
-		alarm_set(2, 30);
-		alarm_set(4, 50);
+		arm_bombs(dive_bombs(), 30);
 	}
 }
 
@@ -146,8 +183,8 @@ function dive_again() {
 		lean = 22.5;
 	}
 	flight_start(moves, 270 - lean * flight_side, flight_side);
-	alarm_set(2, 30);
-	alarm_set(4, 50);
+	play_dive_sound();
+	arm_bombs(dive_bombs(), 30);
 }
 
 /// Scores a kill. Enemies are worth more when they're not sitting in formation.
@@ -222,6 +259,7 @@ function update_attacks() {
 			}
 		}
 	}
+	enemies_left = alive;
 	frenzy = !game_over && attacking && alive <= attack.frenzy_at;
 	
 	if(!attacking || game_over || obj_player.cur_state != player_state.ALIVE ||
@@ -276,6 +314,7 @@ function launch_diver(kind) {
 		var enemy = obj_formation.contents[slots[i]];
 		if(is_ready_to_dive(enemy)) {
 			enemy.cur_state = enemy_state.START_DIVE;
+			play_dive_sound();
 			if(kind == obj_boss) {
 				brief_boss(enemy);
 			}
@@ -316,7 +355,7 @@ function brief_boss(boss) {
 
 /// @return {Bool} True unless a ship is already captured or being captured
 function can_capture() {
-	if(obj_player.dual || !is_undefined(loose_ship)) {
+	if(obj_player.dual || !is_undefined(loose_ship) || stray_ship) {
 		return false;
 	}
 	var possible = true;

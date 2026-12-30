@@ -96,38 +96,236 @@ function create_flights() {
 		[2.5, 0, lasts_until.OFF_SCREEN]
 	]);
 	
-	//challenging stages: fly through without stopping
-	global.challenge_top = [
-		flight_pair(106, -8, 270, [
-			[2.5, 0, 24],
-			[2.5, 0.352, 64],
-			[2, 4.219, 55],
-			[2.5, 0, lasts_until.OFF_SCREEN]
-		]),
-		flight_pair(106, -8, 270, [
-			[2.5, 0, 24],
-			[2.5, 0.352, 48],
-			[0, 22.5, 8],
-			[2.5, -0.352, 48],
-			[2.5, 0, lasts_until.OFF_SCREEN]
-		])
+	//challenging stages: fly through without stopping. There are eight layouts, and
+	//each has one flight from the top and one from the side.
+	var top_1 = flight_pair(106, -8, 270, [
+		[2.5, 0, 24],
+		[2.5, 0.352, 64],
+		[2, 4.219, 55],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	]);
+	var side_1 = flight_pair(-8, 252, 0, [
+		[2.5, 0, 4],
+		[2.5, 0.703, 58],
+		[2.5, 5.625, 9],
+		[2.5, 0, 24],
+		[2.5, 11.25, 16],
+		[2.5, 0, 24],
+		[2.5, 11.25, 13],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	]);
+	var top_2 = flight_pair(106, -8, 270, [
+		[2.5, 0, 24],
+		[2.5, 0.352, 48],
+		[0, 22.5, 8],
+		[2.5, -0.352, 48],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	]);
+	var side_2 = flight_pair(-8, 252, 0, [
+		[2.5, 0, 52],
+		[2.5, 1.758, 204],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	]);
+	//here both sides start from the same spot
+	var moves_3 = [
+		[2.5, 0, 40],
+		[2.5, 2.109, 29],
+		[2.5, 0, 17],
+		[0, 22.5, 8],
+		[2.5, 0, 17],
+		[2.5, -2.109, 29],
+		[2.5, 0, lasts_until.OFF_SCREEN]
 	];
-	global.challenge_side = [
-		flight_pair(-8, 252, 0, [
-			[2.5, 0, 4],
-			[2.5, 0.703, 58],
-			[2.5, 5.625, 9],
-			[2.5, 0, 24],
-			[2.5, 11.25, 16],
-			[2.5, 0, 24],
-			[2.5, 11.25, 13],
-			[2.5, 0, lasts_until.OFF_SCREEN]
-		]),
-		flight_pair(-8, 252, 0, [
-			[2.5, 0, 52],
-			[2.5, 1.758, 204],
-			[2.5, 0, lasts_until.OFF_SCREEN]
-		])
+	var top_3 = flight_split(106, -8, 270, moves_3);
+	var top_3_last = flight_split(138, -8, 270, moves_3);
+	var side_3 = flight_pair(-8, 252, 0, [
+		[2.5, 0, 37],
+		[0, 11.25, 16],
+		[2.5, -2.812, 32],
+		[2.5, -0.352, 32],
+		[2.5, -2.812, 27],
+		[2.5, -8.438, 11],
+		[2.5, 0, 33],
+		[0, 11.25, 8],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	]);
+	//here both sides start from the same spot
+	var moves_4 = [
+		[2.5, 0, 8],
+		[0, 11.25, 8],
+		[2.5, -5.625, 32],
+		[2.5, 5.625, 32],
+		[2.5, -5.625, 64],
+		[2.5, 5.625, 32],
+		[2.5, -5.625, 32],
+		[0, 11.25, 8],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	];
+	var top_4 = flight_split(106, -8, 270, moves_4);
+	var top_4_last = flight_split(138, -8, 270, moves_4);
+	var side_4 = flight_pair(-8, 252, 0, [
+		[2.5, 0, 4],
+		[2.5, 5.625, 12],
+		[2.5, 0, 32],
+		[2.5, -8.438, 16],
+		[2.5, -4.219, 16],
+		[2.5, -8.438, 16],
+		[2.5, -4.219, 50],
+		[2.5, -8.438, 16],
+		[2.5, -4.219, 50],
+		[2.5, -8.438, 16],
+		[2.5, -4.219, 16],
+		[2.5, -8.438, 14],
+		[2.5, 0.703, lasts_until.OFF_SCREEN]
+	]);
+	var top_5 = flight_pair(106, -8, 270, [
+		[2.5, -5.273, 8],
+		[2.5, 0, 16],
+		[2.5, 1.758, 60],
+		[2.5, 2.461, 66],
+		[2.5, 3.516, 64],
+		[2.5, 5.625, 45],
+		[2.5, 11.25, 25],
+		[0, -1.406, 20],
+		[2.5, 0.703, lasts_until.OFF_SCREEN]
+	]);
+	var side_5 = flight_pair(-8, 252, 0, [
+		[2.5, 0, 4],
+		[2.5, 1.406, 32],
+		[2.5, 0, 22],
+		[2.5, -5.625, 48],
+		[2.5, 0, 18],
+		[2.5, 5.625, 48],
+		[2.5, 0, 18],
+		[2.5, 5.625, 48],
+		[2.5, 0, 22],
+		[2.5, 1.406, 32],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	]);
+	var top_6 = flight_pair(106, -8, 270, [
+		[2.5, 0, 21],
+		[0, 11.25, 8],
+		[2.5, 0, 17],
+		[0, -11.25, 8],
+		[2.5, 0, 24],
+		[0, 11.25, 8],
+		[2.5, 0, 19],
+		[0, -11.25, 8],
+		[2.5, 0, 31],
+		[0, 11.25, 8],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	]);
+	var side_6 = flight_pair(-8, 252, 0, [
+		[2.5, 0, 4],
+		[2.5, 0.703, 14],
+		[2.5, 0, 52],
+		[2.5, 6.328, 25],
+		[2.5, 0, 32],
+		[2.5, -11.25, 14],
+		[2.5, 0, 18],
+		[2.5, 11.25, 14],
+		[2.5, 0, 12],
+		[2.5, -11.25, 14],
+		[2.5, 9.492, 8],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	]);
+	var top_7 = flight_pair(106, -8, 270, [
+		[2.5, 0, 13],
+		[0, -22.5, 4],
+		[2.5, 0, 33],
+		[0, 22.5, 6],
+		[2.5, 0, 81],
+		[0, -22.5, 6],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	]);
+	var side_7 = flight_pair(-8, 252, 0, [
+		[2.5, 0, 4],
+		[2.5, 2.812, 32],
+		[2.5, 0, 22],
+		[2.5, -11.25, 12],
+		[2.5, 0.703, 11],
+		[2.5, 5.977, 12],
+		[2.5, 0.703, 11],
+		[2.5, -11.25, 12],
+		[2.5, 0, 22],
+		[2.5, 2.812, lasts_until.OFF_SCREEN]
+	]);
+	var top_8 = flight_pair(106, -8, 270, [
+		[2.5, 0, 27],
+		[2.5, -5.625, 64],
+		[2.5, 0, 9],
+		[2.5, 1.758, 17],
+		[2.5, 0, 16],
+		[2.5, 5.625, 64],
+		[2.5, 1.406, lasts_until.OFF_SCREEN]
+	]);
+	var side_8 = flight_pair(-8, 252, 0, [
+		[2.5, 0, 4],
+		[2.5, 0.703, 53],
+		[2.5, 2.812, 16],
+		[2.5, 5.625, 60],
+		[2.5, 0, lasts_until.OFF_SCREEN]
+	]);
+	
+	//the five waves of each layout: the flights for the first and second kind of enemy,
+	//and whether they fly side by side (true) or take turns in one line (false)
+	global.challenge_layouts = [
+		[
+			[top_1[0], top_1[1], true],
+			[side_1[0], side_1[0], false],
+			[side_1[1], side_1[1], false],
+			[top_1[1], top_1[1], false],
+			[top_1[0], top_1[0], false]
+		],
+		[
+			[top_2[0], top_2[1], true],
+			[side_2[0], side_2[1], true],
+			[side_2[0], side_2[1], true],
+			[top_2[1], top_2[1], false],
+			[top_2[0], top_2[0], false]
+		],
+		[
+			[top_3[0], top_3[1], false],
+			[side_3[0], side_3[1], true],
+			[side_3[0], side_3[1], true],
+			[top_3[0], top_3[1], false],
+			[top_3_last[0], top_3_last[1], false]
+		],
+		[
+			[top_4[0], top_4[1], true],
+			[side_4[0], side_4[0], false],
+			[side_4[1], side_4[1], false],
+			[top_4[0], top_4[1], true],
+			[top_4_last[0], top_4_last[1], true]
+		],
+		[
+			[top_5[0], top_5[0], false],
+			[side_5[0], side_5[0], false],
+			[side_5[1], side_5[1], false],
+			[top_5[0], top_5[0], false],
+			[top_5[1], top_5[1], false]
+		],
+		[
+			[top_6[0], top_6[0], false],
+			[side_6[0], side_6[1], true],
+			[side_6[0], side_6[1], true],
+			[top_6[1], top_6[1], false],
+			[top_6[0], top_6[0], false]
+		],
+		[
+			[top_7[0], top_7[0], false],
+			[side_7[0], side_7[0], false],
+			[side_7[1], side_7[1], false],
+			[top_7[1], top_7[1], false],
+			[top_7[0], top_7[0], false]
+		],
+		[
+			[top_8[0], top_8[1], true],
+			[side_8[0], side_8[0], false],
+			[side_8[1], side_8[1], false],
+			[top_8[0], top_8[1], true],
+			[top_8[0], top_8[1], true]
+		]
 	];
 	
 	//bees: peel off, swoop, then swing around underneath the player
@@ -181,6 +379,14 @@ function flight_pair(px, py, start_heading, moves, keep = 0, breakaway = []) {
 		{x: px, y: py, heading: start_heading, side: 1, moves: moves, leaving: leaving},
 		{x: room_width - px, y: py, heading: 180 - start_heading, side: -1, moves: moves, leaving: leaving}
 	];
+}
+
+/// Makes a flight and its mirror image that both start from the same spot
+/// @return {Array} [turning one way, turning the other]
+function flight_split(px, py, start_heading, moves) {
+	var pair = flight_pair(px, py, start_heading, moves);
+	pair[1].x = px;
+	return pair;
 }
 
 /// Starts the calling enemy on a flight from where it is now

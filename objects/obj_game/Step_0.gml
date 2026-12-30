@@ -26,4 +26,5 @@ if(message_timer > 0) {
 }
 update_captured_ships();
 update_popups();
+update_clips();
 report_slow_frame();

@@ -28,6 +28,9 @@ function formation_translate() {
 }
 
 function formation_spread() {
+	if(spread_counter == 0 || spread_counter == spread_max) {
+		play_formation_sound(spread_direction == spread_dir.OUT);
+	}
 	if(obj_formation.spread_direction == spread_dir.OUT) {
 		var cur_slot = -1;
 		for (var i = 0; i < rows; i++) {

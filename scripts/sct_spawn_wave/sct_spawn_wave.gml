@@ -1,19 +1,23 @@
+/// Launches a line of enemies that are all the same
 /// @param {Asset.GMObject} type Object of enemy to spawn
 /// @param {Real} number Number of enemies to spawn
 /// @param {Struct} path The entry flight the spawned enemies should take
 /// @param {Real} breakaways Extra enemies that swoop at the player and leave
 function spawn_wave(type, number, path, breakaways = 0) {
-	var instance = instance_create_layer(0, 0, "Instances", obj_wave_spawner, 
-	{number: number, path: path, spawn_obj: type, breakaways: breakaways});
+	spawn_two_kinds(type, type, number, path, path, breakaways);
 }
 
-/// @param {Asset.GMObject} type Object of enemy to spawn
-/// @param {Real} number Number of enemies to spawn
-/// @param {Struct} path The entry flight the spawned enemies should take
-/// @param {Real} breakaways Extra enemies that swoop at the player and leave
+/// Launches a line of enemies with every second one a boss
 function spawn_mixed_wave(type, number, path, breakaways = 0) {
-	var instance = instance_create_layer(0, 0, "Instances", obj_wave_spawner, 
-	{number: number, path: path, spawn_obj: type, mixed: true, breakaways: breakaways});
+	spawn_two_kinds(type, obj_boss, number, path, path, breakaways);
+}
+
+/// Launches a line of enemies that takes turns between two kinds and two flights
+function spawn_two_kinds(first, second, number, first_path, second_path, breakaways = 0) {
+	instance_create_layer(0, 0, "Instances", obj_wave_spawner, {
+		number: number, path: first_path, spawn_obj: first,
+		second_path: second_path, second_obj: second, breakaways: breakaways
+	});
 }
 
 /// Launches one of the five waves of a stage
@@ -26,8 +30,8 @@ function spawn_stage_wave(stage, wave) {
 	}
 	
 	//the arcade cycles through three styles of entry
-	var normal_stage = stage - (stage + 1) div 4; //leaves out the challenging stages
-	var style = string_char_at("ABABACBACBACBACBA", (normal_stage - 1) % 17 + 1);
+	var normal_stage = count_normal_stages(stage);
+	var style = string_char_at("ABABACBACBACBACBA", normal_stage);
 	var extras = count_breakaways(normal_stage, wave); //waves in pairs get half each
 	//waves come from the top, left, right, top and top
 	switch(style) {
@@ -85,15 +89,31 @@ function spawn_stage_wave(stage, wave) {
 	}
 }
 
+/// Numbers the stages leaving out the challenging ones. Like the arcade, the last
+/// three kinds of stage repeat forever once they've all been seen.
+/// @return {Real} 1 to 17
+function count_normal_stages(stage) {
+	var normal_stage = stage - (stage + 1) div 4;
+	if(normal_stage > 17) {
+		normal_stage = 15 + (normal_stage - 15) % 3;
+	}
+	return normal_stage;
+}
+
+/// How many bombs an enemy drops while flying in, if it's one that drops them
+function entry_bombs(stage) {
+	if(is_challenging_stage(stage)) {
+		return 0;
+	}
+	return real(string_char_at("01110111110111222", count_normal_stages(stage)));
+}
+
 /// How many extra enemies swoop out of a wave. They start at stage 4.
 /// @param {Real} normal_stage The stage number, not counting challenging stages
 /// @param {Real} wave Which wave, 0 to 4
 function count_breakaways(normal_stage, wave) {
 	//how many the arcade uses: 0 none, 1 a few, 2 some, 3 lots
-	var amount = 3;
-	if(normal_stage <= 17) {
-		amount = real(string_char_at("00110122120233333", normal_stage));
-	}
+	var amount = real(string_char_at("00110122120233333", normal_stage));
 	switch(amount) {
 		case 1:
 			return (wave == 1 || wave == 2) ? 0 : 2; //only the waves from the top
@@ -107,36 +127,30 @@ function count_breakaways(normal_stage, wave) {
 
 /// Launches one wave of a challenging stage
 function spawn_challenge_wave(stage, wave) {
-	var kind = (stage div 4) % 2; //two different layouts, taking turns
-	var top = global.challenge_top[kind];
-	var side = global.challenge_side[kind];
-	switch(wave) {
-		case 0:
-			spawn_wave(obj_bee, 4, top[1]);
-			spawn_wave(obj_butterfly, 4, top[0]);
-			break;
-		case 1:
-			if(kind == 0) {
-				spawn_mixed_wave(obj_butterfly, 8, side[0]);
-			} else {
-				spawn_wave(obj_boss, 4, side[0]);
-				spawn_wave(obj_butterfly, 4, side[1]);
-			}
-			break;
-		case 2:
-			if(kind == 0) {
-				spawn_wave(obj_butterfly, 8, side[1]);
-			} else {
-				spawn_wave(obj_butterfly, 4, side[0]);
-				spawn_wave(obj_butterfly, 4, side[1]);
-			}
-			break;
-		case 3:
-			spawn_wave(obj_bee, 8, top[1]);
-			break;
-		case 4:
-			spawn_wave(obj_bee, 8, top[0]);
-			break;
+	obj_game.wave_hits = 0;
+	var firsts = [obj_butterfly, obj_boss, obj_butterfly, obj_bee, obj_bee];
+	var seconds = [obj_bee, obj_butterfly, obj_butterfly, obj_bee, obj_bee];
+	var layout = global.challenge_layouts[(stage div 4) % 8];
+	var plan = layout[wave];
+	if(plan[2]) {
+		spawn_wave(firsts[wave], 4, plan[0]);
+		spawn_wave(seconds[wave], 4, plan[1]);
+	} else {
+		spawn_two_kinds(firsts[wave], seconds[wave], 8, plan[0], plan[1]);
+	}
+}
+
+/// Counts a hit in a challenging stage, with a bonus for shooting a whole wave
+function count_challenge_hit(px, py) {
+	with(obj_game) {
+		hits++;
+		wave_hits++;
+		if(challenge && wave_hits == 8) {
+			var bonuses = [1000, 1500, 2000, 3000];
+			var bonus = bonuses[min(3, stage div 8)];
+			add_points(bonus);
+			add_popup(px, py - 12, string(bonus));
+		}
 	}
 }
 
@@ -161,7 +175,9 @@ function attack_settings(stage) {
 		//with 0-9 enemies left, 10-19, 20-29, 30-39, and all 40
 		boss_delay: shorten_delays([6, 10, 15, 15, 4], level, 4),
 		//with this many enemies left, they stop going back to formation
-		frenzy_at: min(11, 5 + stage div 3)
+		frenzy_at: min(11, 5 + stage div 3),
+		//picks the row of dive_bombs() to use
+		bomb_level: (stage > 26) ? 6 : real(string_char_at("00011002220231033304450566", stage))
 	};
 }
 
@@ -186,6 +202,8 @@ function setup_stage(number) {
 	launch_timers = [22, 2, 2]; //boss, butterfly, bee
 	clear_timer = -1; //counts down to the next stage once everything is dead
 	hits = 0; //enemies shot in a challenging stage
+	wave_hits = 0; //and in its current wave
+	enemies_left = 0;
 	wave_pattern = 0;
 	bee_index = 0;
 	butterfly_index = 0;
@@ -345,4 +363,75 @@ function draw_title() {
 	draw_set_color(c_white);
 	draw_text(122, 246, "ARROWS MOVE   SPACE FIRES");
 	draw_text(122, 260, "ESC PAUSES");
+}
+
+// Sound10 is a recording of the arcade's sounds, one after another. Each clip below
+// starts part of the way through it, and has to be stopped before the next sound.
+
+/// @param {Real} from Where the clip starts, in seconds
+/// @param {Real} volume 0 to 1
+/// @return {Id.Sound} The playing clip
+function play_clip(from, volume) {
+	return audio_play_sound(Sound10, 1, false, volume, from);
+}
+
+function stop_clip(clip) {
+	if(clip != -1 && audio_is_playing(clip)) {
+		audio_stop_sound(clip);
+	}
+}
+
+/// The tractor beam: 13.74 to 18.74 seconds, a little longer than our beam lasts
+function play_beam_sound() {
+	stop_clip(obj_game.beam_clip);
+	obj_game.beam_clip = play_clip(13.74, 0.5);
+}
+
+/// The beam pulling in a ship: 22.34 to 25.47 seconds
+function play_capture_sound() {
+	stop_clip(obj_game.beam_clip);
+	obj_game.beam_clip = play_clip(22.34, 0.5);
+}
+
+function stop_beam_sound() {
+	stop_clip(obj_game.beam_clip);
+	obj_game.beam_clip = -1;
+}
+
+/// The whistle of an enemy diving: 10.14 to 12.16 seconds
+function play_dive_sound() {
+	with(obj_game) {
+		stop_clip(dive_clip);
+		dive_clip = play_clip(10.14, 0.6);
+		dive_clip_left = 140;
+	}
+}
+
+/// The hum of the formation, which rises and falls as it spreads out and closes up.
+/// Called each time the formation changes direction.
+/// @param {Bool} spreading True if it is starting to spread out
+function play_formation_sound(spreading) {
+	with(obj_game) {
+		stop_clip(formation_clip);
+		formation_clip = -1;
+		if(attacking && !frenzy && !game_over) {
+			formation_clip = play_clip(spreading ? 35 : 32.89, 0.3);
+		}
+	}
+}
+
+/// Stops clips that are over. Runs once per frame from obj_game.
+function update_clips() {
+	if(dive_clip_left > 0) {
+		dive_clip_left--;
+		if(dive_clip_left == 0) {
+			stop_clip(dive_clip);
+			dive_clip = -1;
+		}
+	}
+	//the hum stops when the last few enemies attack non-stop
+	if(formation_clip != -1 && (!attacking || frenzy || game_over)) {
+		stop_clip(formation_clip);
+		formation_clip = -1;
+	}
 }

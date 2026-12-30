@@ -1,6 +1,7 @@
 /// @description Launch the next wave
 //wait until the last wave has finished flying in
-var arriving = instance_exists(obj_wave_spawner);
+var arriving = instance_exists(obj_wave_spawner) ||
+	(!is_undefined(loose_ship) && loose_ship.returning);
 with(obj_enemy) {
 	if(hp > 0 && (cur_state == enemy_state.FLYIN ||
 		cur_state == enemy_state.FORMATION_TRANSITION)) {
@@ -12,6 +13,9 @@ if(arriving) {
 	alarm_set(0, 16);
 } else if(wave_pattern < 5) {
 	spawn_stage_wave(stage, wave_pattern);
+	if(wave_pattern == 4 && stray_ship && !challenge) {
+		bring_back_ship();
+	}
 	wave_pattern++;
 	alarm_set(0, 16);
 } else {

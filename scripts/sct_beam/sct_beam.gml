@@ -23,6 +23,7 @@ function update_capture() {
 			if(abs(to_turn) <= 3) {
 				beam = instance_create_layer(x - 24, y + 8, "Instances", obj_beam);
 				capture_step = capture.BEAM;
+				play_beam_sound();
 			}
 			break;
 		case capture.BEAM:
@@ -35,6 +36,7 @@ function update_capture() {
 				obj_player.cur_state = player_state.CAPTURED;
 				obj_player.captor = id;
 				capture_step = capture.PULL;
+				play_capture_sound();
 			}
 			break;
 		case capture.PULL:
@@ -55,6 +57,7 @@ function update_capture() {
 		case capture.GLOAT:
 			capture_timer--;
 			if(capture_timer <= 0) {
+				stop_beam_sound();
 				capture_step = capture.NONE;
 				cur_state = enemy_state.FORMATION_TRANSITION;
 			}
@@ -64,8 +67,11 @@ function update_capture() {
 
 /// Tidies up when a boss dies in the middle of a capture or while holding a ship
 function release_captive() {
-	if(capture_step >= capture.BEAM && instance_exists(beam)) {
-		instance_destroy(beam);
+	if(capture_step >= capture.BEAM) {
+		stop_beam_sound();
+		if(instance_exists(beam)) {
+			instance_destroy(beam);
+		}
 	}
 	capture_step = capture.NONE;
 	
@@ -86,7 +92,8 @@ function release_captive() {
 			x: captive_x,
 			y: captive_y,
 			angle: 0,
-			rescued: cur_state != enemy_state.FORMATION
+			rescued: cur_state != enemy_state.FORMATION,
+			returning: false
 		};
 	}
 }
@@ -138,15 +145,62 @@ function update_captured_ships() {
 				audio_play_sound(snd_fighter_rescued, 1, false);
 			}
 		}
+	} else if(ship.returning) {
+		update_returning_ship(ship);
 	} else {
-		//turned against the player: one attack, then it's gone
+		//turned against the player: one attack, then it's away until the next stage
 		ship.angle = 180;
 		ship.y += 2.5;
 		ship.x += clamp(obj_player.x - ship.x, -1, 1);
 		ship_hits_player(ship.x, ship.y);
-		if(ship.y > room_height + 12 || ship_was_shot(ship.x, ship.y)) {
+		if(ship.y > room_height + 12) {
+			loose_ship = undefined;
+			stray_ship = true;
+		} else if(ship_was_shot(ship.x, ship.y)) {
 			loose_ship = undefined;
 		}
+	}
+}
+
+/// Brings back a captured ship that got away in an earlier stage, behind the last
+/// wave. Call from obj_game.
+function bring_back_ship() {
+	stray_ship = false;
+	loose_ship = {x: 106, y: -20, angle: 180, rescued: false, returning: true, delay: 80};
+}
+
+/// Flies a returning ship up to a boss, which then holds it like any captured ship
+function update_returning_ship(ship) {
+	if(ship.delay > 0) {
+		ship.delay--;
+		exit;
+	}
+	//the boss that dives first, so there's a chance to rescue the ship
+	var boss = noone;
+	var slots = [3, 6, 4, 5];
+	for(var i = 0; i < array_length(slots) && boss == noone; i++) {
+		if(is_ready_to_dive(obj_formation.contents[slots[i]])) {
+			boss = obj_formation.contents[slots[i]];
+		}
+	}
+	if(boss == noone) {
+		ship.returning = false; //nobody to join, so attack straight away
+		exit;
+	}
+	var to_x = boss.x;
+	var to_y = boss.y - 16;
+	var gap = point_distance(ship.x, ship.y, to_x, to_y);
+	if(ship_was_shot(ship.x, ship.y)) {
+		loose_ship = undefined;
+	} else if(gap <= 2.5) {
+		boss.captive = true;
+		boss.captive_x = to_x;
+		boss.captive_y = to_y;
+		loose_ship = undefined;
+	} else {
+		ship.angle = point_direction(ship.x, ship.y, to_x, to_y) - 90;
+		ship.x += (to_x - ship.x) * 2.5 / gap;
+		ship.y += (to_y - ship.y) * 2.5 / gap;
 	}
 }
 
