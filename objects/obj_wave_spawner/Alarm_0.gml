@@ -8,7 +8,7 @@ number--;
 if(number == 0) {
 	instance_destroy();
 } else {
-	alarm_set(0, 10);
+	alarm_set(0, 8);
 }
 
 

@@ -7,6 +7,13 @@ boss_slots = [4, 5, 3, 6];
 lives = 3;
 points = 0;
 game_over = false;
+create_entry_flights();
+
+attack = attack_settings();
+attacking = false; //true once every wave has arrived
+frenzy = false; //true when the last few enemies attack non-stop
+stage_frames = 0;
+launch_timers = [22, 2, 2]; //boss, butterfly, bee
 
 draw_set_font(fnt_joystix);
 instance_create_layer(0, 0, "Instances", obj_game_start);

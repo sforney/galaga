@@ -10,8 +10,12 @@ if(cur_state == enemy_state.DEAD) {
 		image_index = obj_formation.idle_frame;
 	}
 } else if(cur_state == enemy_state.FLYIN || 
-	cur_state == enemy_state.DIVE) {
+	cur_state == enemy_state.DIVE ||
+	cur_state == enemy_state.FORMATION_TRANSITION) {
 	if(hp > 0) {
+		if(cur_state == enemy_state.FORMATION_TRANSITION) {
+			fly_home();
+		}
 		if(hp == max_health) {
 			animate_enemy(move_sprite);
 		} else {
@@ -19,7 +23,8 @@ if(cur_state == enemy_state.DEAD) {
 		}
 	}
 } else if(cur_state == enemy_state.START_DIVE) {
-	dive_path_create(false);
+	//peel off towards the nearest side of the screen
+	dive_path_create(x > room_width / 2);
 	cur_state = enemy_state.DIVE;
 }
 

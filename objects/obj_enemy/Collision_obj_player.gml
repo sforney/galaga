@@ -3,7 +3,8 @@
 if(hp > 0 && obj_player.cur_state == player_state.ALIVE) {
 	hp = 0;
 	if(cur_state == enemy_state.FLYIN || 
-		cur_state == enemy_state.DIVE) {
+		cur_state == enemy_state.DIVE ||
+		cur_state == enemy_state.FORMATION_TRANSITION) {
 		sprite_index = move_hit_sprite;
 	} else {
 		sprite_index = hit_sprite;

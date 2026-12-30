@@ -5,6 +5,10 @@ if(game_over && keyboard_check_pressed(vk_enter)) {
 	room_restart();
 }
 
+if(wave_pattern > 0) {
+	update_attacks();
+}
+
 //Add 2 new stars per tick
 for(var i = 0; i < 2; i += 1) {
 	instance_create_layer(random(room_width), random(room_height), "Instances", obj_star);

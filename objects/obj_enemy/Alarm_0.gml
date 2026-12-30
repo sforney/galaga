@@ -16,7 +16,7 @@ if (hp > 0) {
 	alarm_set(1, -1);
 	alarm_set(2, -1);
 	alarm_set(4, -1);
-	obj_formation.contents[formation_slot] = -1;
+	obj_formation.contents[formation_slot] = noone;
 	if(self.cur_state == enemy_state.FORMATION) {
 		obj_game.points += 50;
 	} else {

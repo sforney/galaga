@@ -1,6 +1,6 @@
 /// @description Insert description here
 // You can write your code in this editor
-contents = array_create(50, undefined);
+contents = array_create(50, noone);
 formation_coords = array_create(50, undefined);
 //initialize the formation coordinates
 var x_formation_start = 45

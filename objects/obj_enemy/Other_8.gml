@@ -1,34 +1,12 @@
-/// @description Insert description here
-// You can write your code in this editor
-if(cur_state == enemy_state.DIVE) {
-	release_path();
-	obj_game.enemies[formation_slot] = -1;
-	instance_destroy();
-	exit; //instance_destroy doesn't stop the rest of this event
+/// @description End of an entry flight or dive: head for the formation
+release_path();
+if(cur_state == enemy_state.DIVE && y > room_height) {
+	//went off the bottom, so come back in at the top above its own column
+	x = obj_formation.formation_coords[formation_slot].x_form;
+	y = -10;
+	if(obj_game.frenzy) {
+		dive_path_again();
+		exit;
+	}
 }
-switch(cur_path) {
-	case pth_top_attack_left:
-	case pth_top_attack_right:
-	case pth_incoming:
-	case pth_right_side:
-	case pth_left_side:
-		//make path to formation
-		cur_path = path_to_formation(formation_slot);
-		break;
-	default:
-		release_path();
-		x = obj_formation.formation_coords[formation_slot].x_form;
-		y = obj_formation.formation_coords[formation_slot].y_form;
-		cur_state = enemy_state.FORMATION;
-		obj_formation.contents[formation_slot] = id;
-		alarm_set(1, 3);
-}
-
-
-
-
-
-
-
-
-
+cur_state = enemy_state.FORMATION_TRANSITION;

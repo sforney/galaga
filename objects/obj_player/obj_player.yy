@@ -31,7 +31,7 @@
   "physicsShapePoints":[],
   "physicsStartAwake":true,
   "properties":[
-    {"$GMObjectProperty":"v1","%Name":"cur_state","filters":[],"listItems":[
+    {"$GMObjectProperty":"v2","%Name":"cur_state","filters":[],"listItems":[
         "player_state.ALIVE",
         "player_state.DYING",
         "player_state.DEAD",
