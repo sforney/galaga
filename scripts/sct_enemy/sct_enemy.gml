@@ -78,6 +78,15 @@ function fly_home() {
 		stay_in_slot();
 		obj_formation.contents[formation_slot] = id;
 		alarm_set(1, 3); //start turning upright
+		escorting = false;
+		escorts = 0;
+		lead_side = 0;
+		if(captive && obj_player.cur_state == player_state.CAPTURED && obj_player.captor == id) {
+			//the captured ship is home, so the player gets the next one
+			with(obj_player) {
+				player_next_life();
+			}
+		}
 	}
 }
 
@@ -98,25 +107,35 @@ function enter_formation() {
 }
 
 /// Peels out of formation and dives
-/// @param {Bool} reverse True to peel off to the right instead of the left
-function dive_start(reverse) {
-	var moves = global.boss_dive;
-	if(object_index == obj_bee) {
+function dive_start() {
+	//towards the nearest side of the screen, unless following a boss
+	var side = lead_side;
+	if(side == 0) {
+		side = (x > room_width / 2) ? -1 : 1;
+	}
+	var moves = global.boss_dive; //butterflies following a boss fly this too
+	if(capture_step == capture.PEEL_OFF) {
+		moves = [[1.5, 8.4375, 20]];
+	} else if(object_index == obj_bee) {
 		moves = global.bee_dive;
-	} else if(object_index == obj_butterfly) {
+	} else if(object_index == obj_butterfly && !escorting) {
 		moves = global.butterfly_dive;
 	}
-	flight_start(moves, 90, reverse ? -1 : 1);
+	flight_start(moves, 90, side);
 	home_speed = 1.5;
 	climbing = false;
 	obj_formation.contents[formation_slot] = noone;
 	alarm_set(1, -1); //stop turning upright
-	alarm_set(2, 30);
-	alarm_set(4, 50);
+	if(capture_step == capture.NONE) {
+		alarm_set(2, 30);
+		alarm_set(4, 50);
+	}
 }
 
 /// Dives again from the top of the screen without going back to formation
 function dive_again() {
+	escorting = false;
+	escorts = 0;
 	//come in heading away from the dive's side, then swing round into it
 	var moves = global.boss_again;
 	var lean = 29.5;
@@ -142,7 +161,9 @@ function score_kill() {
 			add_points(resting ? 80 : 160);
 			break;
 		case obj_boss:
-			add_points(resting ? 150 : 400);
+			//worth more if it brought escorts
+			var values = [400, 800, 1600];
+			add_points(resting ? 150 : values[escorts]);
 			break;
 	}
 }
@@ -151,6 +172,18 @@ function score_kill() {
 function flight_finished() {
 	if(obj_game.challenge) {
 		cur_state = enemy_state.DEAD; //flew away
+		exit;
+	}
+	if(capture_step == capture.PEEL_OFF) {
+		//head for a spot above the player
+		var target_x = clamp(obj_player.x, 30, room_width - 30);
+		flight_start([[1.5, 0, lasts_until.IN_BEAM_RANGE]],
+			point_direction(real_x, real_y, target_x, 178), flight_side);
+		capture_step = capture.APPROACH;
+		exit;
+	}
+	if(capture_step == capture.APPROACH) {
+		capture_step = capture.TURN;
 		exit;
 	}
 	if(cur_state == enemy_state.DIVE) {
@@ -241,10 +274,56 @@ function launch_diver(kind) {
 	}
 	for(var i = 0; i < array_length(slots); i++) {
 		var enemy = obj_formation.contents[slots[i]];
-		if(enemy != noone && enemy.cur_state == enemy_state.FORMATION &&
-			enemy.hp > 0 && enemy.alarm[1] <= 0) {
+		if(is_ready_to_dive(enemy)) {
 			enemy.cur_state = enemy_state.START_DIVE;
+			if(kind == obj_boss) {
+				brief_boss(enemy);
+			}
 			exit;
 		}
 	}
+}
+
+/// @return {Bool} True for a living enemy that is settled in formation
+function is_ready_to_dive(enemy) {
+	return enemy != noone && enemy.cur_state == enemy_state.FORMATION &&
+		enemy.hp > 0 && enemy.alarm[1] <= 0;
+}
+
+/// Decides how a boss attacks: every other one tries to capture the player's ship,
+/// and the rest bring up to two butterflies from the row below
+function brief_boss(boss) {
+	boss_launches++;
+	if(boss_launches % 2 == 0 && can_capture()) {
+		boss.capture_step = capture.PEEL_OFF;
+		exit;
+	}
+	
+	var side = (boss.x > room_width / 2) ? -1 : 1;
+	var found = 0;
+	for(var column = boss.formation_slot - 1; column <= boss.formation_slot + 1; column++) {
+		var butterfly = obj_formation.contents[10 + column];
+		if(found < 2 && is_ready_to_dive(butterfly)) {
+			butterfly.escorting = true;
+			butterfly.lead_side = side;
+			butterfly.cur_state = enemy_state.START_DIVE;
+			found++;
+		}
+	}
+	boss.lead_side = side;
+	boss.escorts = found;
+}
+
+/// @return {Bool} True unless a ship is already captured or being captured
+function can_capture() {
+	if(obj_player.dual || !is_undefined(loose_ship)) {
+		return false;
+	}
+	var possible = true;
+	with(obj_enemy) {
+		if(captive || capture_step != capture.NONE) {
+			possible = false;
+		}
+	}
+	return possible;
 }

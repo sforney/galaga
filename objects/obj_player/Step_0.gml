@@ -7,6 +7,14 @@ if(cur_state == player_state.ALIVE) {
 		x += 2;
 	}
 
-	x = clamp(x, 8, room_width - 8); 
+	x = clamp(x, 8, room_width - (dual ? 24 : 8));
 	y = clamp(y, 0, room_height); 
+	if(dual) {
+		check_second_ship();
+	}
+} else if(cur_state == player_state.CAPTURED && visible) {
+	//spin up the beam to the boss
+	image_angle += 15;
+	x += clamp(captor.x - x, -1, 1);
+	y -= 1;
 }

@@ -16,6 +16,16 @@ message_timer = 0;
 saved_alarm = -1; //the wave alarm, while the game is paused
 setup_stage(1);
 
+boss_launches = 0;
+loose_ship = undefined; //a captured ship whose boss has been shot
+popups = []; //points shown where something was shot
+
+//each star moves itself somewhere new when it finishes twinkling
+repeat(86) {
+	var star = instance_create_layer(random(room_width), random(room_height), "Instances", obj_star);
+	star.image_index = random(5);
+}
+
 draw_set_font(fnt_joystix);
 instance_create_layer(0, 0, "Instances", obj_game_start);
 alarm_set(0, 540);

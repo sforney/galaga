@@ -17,6 +17,7 @@ if (hp > 0) {
 	alarm_set(4, -1);
 	obj_formation.contents[formation_slot] = noone;
 	score_kill();
+	release_captive();
 	obj_game.hits++;
 	
 	if audio_is_playing(die_sound) {
@@ -25,7 +26,7 @@ if (hp > 0) {
 	audio_play_sound(die_sound, 0, false);
 	
 	if(max_health > 1 && cur_state != enemy_state.FORMATION) {
-		//show 400 once the explosion is over
+		//show the points once the explosion is over
 		visible = false;
 		alarm_set(3, 60);
 	} else {

@@ -2,6 +2,9 @@
 //Set to false to play with real lives and game over.
 #macro INFINITE_LIVES true
 
+//Writes a line to the Output window whenever a frame takes too long to draw
+#macro REPORT_SLOW_FRAMES true
+
 enum translate_dir {
 	RIGHT, LEFT
 }
@@ -15,5 +18,5 @@ enum enemy_state {
 }
 
 enum player_state {
-	ALIVE, DYING, DEAD
+	ALIVE, DYING, DEAD, CAPTURED
 }

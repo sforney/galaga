@@ -7,22 +7,27 @@ draw_set_color(c_white);
 draw_text(25, 20, points);
 draw_text(120, 20, high_score);
 for(var i = 0; i < min(lives - 1, 6); i++) {
-	draw_sprite(spr_player_ship, -1, 15 + (16 * i), 278);
+	draw_sprite(spr_player_ship, -1, 15 + (16 * i), 280);
+}
+
+if(!isPaused) {
+	draw_extra_ships();
+	draw_popups();
 }
 
 //stage badges, from the right: ones, fives, then tens
 var badge_x = 236;
 repeat(stage % 5) {
 	badge_x -= 8;
-	draw_sprite(spr_stage_marker_1, -1, badge_x, 270);
+	draw_sprite(spr_stage_marker_1, -1, badge_x, 272);
 }
 repeat((stage % 10) div 5) {
 	badge_x -= 8;
-	draw_sprite(spr_stage_marker_5, -1, badge_x, 270);
+	draw_sprite(spr_stage_marker_5, -1, badge_x, 272);
 }
 repeat(stage div 10) {
 	badge_x -= 16;
-	draw_sprite(spr_stage_marker_10, -1, badge_x, 270);
+	draw_sprite(spr_stage_marker_10, -1, badge_x, 272);
 }
 
 if(message_timer > 0 || isPaused) {

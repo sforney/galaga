@@ -9,7 +9,8 @@ enum lasts_until {
 	LOW = -1, //just above the player's height
 	OFF_BOTTOM = -2, //below the bottom of the screen
 	AIMED = -3, //turning time depends on where the player is
-	OFF_SCREEN = -4 //past any edge of the screen
+	OFF_SCREEN = -4, //past any edge of the screen
+	IN_BEAM_RANGE = -5 //low enough for a boss to use its beam
 }
 
 /// Sets up every flight in the game. Turns are written for the left side; the
@@ -183,6 +184,9 @@ function flight_update() {
 			break;
 		case lasts_until.OFF_BOTTOM:
 			finished = real_y > room_height + 12;
+			break;
+		case lasts_until.IN_BEAM_RANGE:
+			finished = real_y >= 178;
 			break;
 		case lasts_until.OFF_SCREEN:
 			finished = real_x < -12 || real_x > room_width + 12 ||

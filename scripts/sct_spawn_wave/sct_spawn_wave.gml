@@ -175,7 +175,6 @@ function next_stage() {
 	with(obj_formation) {
 		formation_reset();
 	}
-	save_high_score();
 	if(challenge) {
 		show_message_lines(["CHALLENGING STAGE"], 150);
 		audio_play_sound(snd_challenging_stage, 1, false);
@@ -193,8 +192,10 @@ function update_stage() {
 			next_stage();
 		}
 	} else if(waves_done && !game_over && !instance_exists(obj_enemy) &&
+		is_undefined(loose_ship) &&
 		obj_player.cur_state == player_state.ALIVE) {
 		clear_timer = 60;
+		save_high_score(); //nothing is moving now, so a pause won't show
 		if(challenge) {
 			show_challenge_results();
 			clear_timer = 270;
@@ -244,4 +245,38 @@ function save_high_score() {
 	ini_open("galaga.ini");
 	ini_write_real("scores", "high", obj_game.high_score);
 	ini_close();
+}
+
+/// Shows some points on the screen for a second
+function add_popup(px, py, text) {
+	array_push(obj_game.popups, {x: px, y: py, text: text, timer: 60});
+}
+
+function update_popups() {
+	for(var i = array_length(popups) - 1; i >= 0; i--) {
+		popups[i].timer--;
+		if(popups[i].timer <= 0) {
+			array_delete(popups, i, 1);
+		}
+	}
+}
+
+function draw_popups() {
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_middle);
+	draw_set_color(c_yellow);
+	for(var i = 0; i < array_length(popups); i++) {
+		draw_text(popups[i].x, popups[i].y, popups[i].text);
+	}
+}
+
+/// Notes any frame that took much longer than the usual 17 milliseconds
+function report_slow_frame() {
+	if(REPORT_SLOW_FRAMES && delta_time > 25000) {
+		show_debug_message("SLOW FRAME: " + string(delta_time / 1000) + " ms, stage " +
+			string(stage) + ", wave " + string(wave_pattern) + ", stage frame " +
+			string(stage_frames) + ", enemies " + string(instance_number(obj_enemy)) +
+			", explosions " + string(instance_number(obj_enemy_explosion)) +
+			", working time " + string(1000 / max(1, fps_real)) + " ms");
+	}
 }

@@ -14,6 +14,8 @@ if(cur_state == enemy_state.DEAD) {
 	if(hp > 0) {
 		if(cur_state == enemy_state.FORMATION_TRANSITION) {
 			fly_home();
+		} else if(capture_step >= capture.TURN) {
+			update_capture();
 		} else if(flight_update()) {
 			flight_finished();
 		}
@@ -24,8 +26,7 @@ if(cur_state == enemy_state.DEAD) {
 		}
 	}
 } else if(cur_state == enemy_state.START_DIVE) {
-	//peel off towards the nearest side of the screen
-	dive_start(x > room_width / 2);
+	dive_start();
 	cur_state = enemy_state.DIVE;
 }
 

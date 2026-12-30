@@ -1,7 +1,2 @@
 /// @description Capture ship
-if(beam_step > 8) {
-	lives--;
-}
-//play capture animation
-
-
+//Handled in update_capture, which also checks that the beam is fully extended
