@@ -6,6 +6,7 @@ bee_slots = [34, 35, 44, 45, 33, 43, 36, 46, 32, 42, 37, 47, 31, 41, 38, 48, 30,
 boss_slots = [4, 5, 3, 6];
 lives = 3;
 points = 0;
+game_over = false;
 
 draw_set_font(fnt_joystix);
 instance_create_layer(0, 0, "Instances", obj_game_start);

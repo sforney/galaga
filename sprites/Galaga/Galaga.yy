@@ -47,8 +47,8 @@
   },
   "origin":0,
   "parent":{
-    "name":"Galaga2",
-    "path":"Galaga2.yyp",
+    "name":"Galaga",
+    "path":"Galaga.yyp",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

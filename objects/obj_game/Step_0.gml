@@ -1,5 +1,10 @@
 /// @description Insert description here
 // You can write your code in this editor
+if(game_over && keyboard_check_pressed(vk_enter)) {
+	audio_stop_all();
+	room_restart();
+}
+
 //Add 2 new stars per tick
 for(var i = 0; i < 2; i += 1) {
 	instance_create_layer(random(room_width), random(room_height), "Instances", obj_star);

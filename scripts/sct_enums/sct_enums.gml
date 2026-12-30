@@ -1,3 +1,7 @@
+//Testing switch: while true, dying costs no lives and the game never ends.
+//Set to false to play with real lives and game over.
+#macro INFINITE_LIVES true
+
 enum translate_dir {
 	RIGHT, LEFT
 }

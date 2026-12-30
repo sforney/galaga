@@ -34,7 +34,7 @@ switch(wave_pattern) {
 				array_push(candidates, id);
 			}
 		}
-		if(array_length(candidates) > 0) {
+		if(!game_over && array_length(candidates) > 0) {
 			var enemy = candidates[irandom(array_length(candidates) - 1)];
 			enemy.cur_state = enemy_state.START_DIVE;
 		}
