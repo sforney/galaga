@@ -1,5 +1,9 @@
 /// @description Insert description here
 // You can write your code in this editor
+if(isPaused) {
+	exit;
+}
+
 if(game_over && keyboard_check_pressed(vk_enter)) {
 	audio_stop_all();
 	room_restart();
@@ -7,6 +11,10 @@ if(game_over && keyboard_check_pressed(vk_enter)) {
 
 if(wave_pattern > 0) {
 	update_attacks();
+	update_stage();
+}
+if(message_timer > 0) {
+	message_timer--;
 }
 
 //Add 2 new stars per tick

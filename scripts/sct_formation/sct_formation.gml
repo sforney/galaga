@@ -72,3 +72,24 @@ function formation_spread() {
 		spread_direction = spread_dir.IN;
 	}
 }
+
+/// Empties the formation and puts it back in the middle. Call from obj_formation.
+function formation_reset() {
+	contents = array_create(50, noone);
+	formation_coords = array_create(50, undefined);
+	//the arcade's spacing: the bee and butterfly rows sit close together
+	var row_y = [46, 62, 74, 86, 98];
+	for(var i = 0; i < rows; i++) {
+		for(var j = 0; j < columns; j++) {
+			formation_coords[i * columns + j] = {
+				x_form: 50 + 16 * j,
+				y_form: row_y[i]
+			};
+		}
+	}
+	translate_counter = 4;
+	translate_direction = translate_dir.RIGHT;
+	spread_counter = 0;
+	spread_direction = spread_dir.OUT;
+	isLocked = false;
+}

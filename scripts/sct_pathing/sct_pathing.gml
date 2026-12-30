@@ -8,31 +8,91 @@
 enum lasts_until {
 	LOW = -1, //just above the player's height
 	OFF_BOTTOM = -2, //below the bottom of the screen
-	AIMED = -3 //turning time depends on where the player is
+	AIMED = -3, //turning time depends on where the player is
+	OFF_SCREEN = -4 //past any edge of the screen
 }
 
 /// Sets up every flight in the game. Turns are written for the left side; the
 /// right side flies the mirror image.
 function create_flights() {
-	//entry: down from the top, across the screen, then loop back up
-	var top = [
+	//entry flights: each is a pair, [from the left, from the right]
+	//down from the top, across the screen, then loop back up
+	global.entry_top = flight_pair(106, -8, 270, [
 		[2.5, 0, 8],
 		[2.5, 2.109, 22],
 		[2.5, 0, 25],
 		[2.5, -5.625, 38]
-	];
-	//entry: in from the side, climbing, then one full loop
-	var side = [
+	]);
+	//in from the side, climbing, then one full loop
+	global.entry_side = flight_pair(-8, 252, 0, [
 		[2.5, 0, 4],
 		[2.5, 2.8125, 8],
 		[2.5, 1.055, 27],
 		[2.5, 2.8125, 15],
 		[2.5, 7.734, 49]
+	]);
+	
+	//the same two flights for enemies flying two abreast, one on the inside of the
+	//curve and a faster one on the outside
+	global.entry_top_inside = flight_pair(90, -8, 270, [
+		[2.5, 0, 8],
+		[3, 2.109, 24],
+		[2.5, 0, 24],
+		[2.5, -5.625, 40]
+	]);
+	global.entry_top_outside = flight_pair(106, -8, 270, [
+		[2.5, 0, 8],
+		[2.5, 2.109, 24],
+		[2.5, 0, 24],
+		[4, -5.625, 40]
+	]);
+	global.entry_side_outside = flight_pair(-8, 252, 0, [
+		[2.5, 0, 4],
+		[2.5, 1.055, 24],
+		[3, 1.406, 16],
+		[2.5, 2.8125, 10],
+		[4, 7.734, 50]
+	]);
+	global.entry_side_inside = flight_pair(-8, 236, 0, [
+		[2.5, 0, 4],
+		[2.5, 1.055, 32],
+		[2.5, 2.8125, 15],
+		[2.5, 7.734, 50]
+	]);
+	
+	//challenging stages: fly through without stopping
+	global.challenge_top = [
+		flight_pair(106, -8, 270, [
+			[2.5, 0, 24],
+			[2.5, 0.352, 64],
+			[2, 4.219, 55],
+			[2.5, 0, lasts_until.OFF_SCREEN]
+		]),
+		flight_pair(106, -8, 270, [
+			[2.5, 0, 24],
+			[2.5, 0.352, 48],
+			[0, 22.5, 8],
+			[2.5, -0.352, 48],
+			[2.5, 0, lasts_until.OFF_SCREEN]
+		])
 	];
-	global.flight_top_left = {x: 106, y: -8, heading: 270, side: 1, moves: top};
-	global.flight_top_right = {x: room_width - 106, y: -8, heading: 270, side: -1, moves: top};
-	global.flight_left_side = {x: -8, y: 252, heading: 0, side: 1, moves: side};
-	global.flight_right_side = {x: room_width + 8, y: 252, heading: 180, side: -1, moves: side};
+	global.challenge_side = [
+		flight_pair(-8, 252, 0, [
+			[2.5, 0, 4],
+			[2.5, 0.703, 58],
+			[2.5, 5.625, 9],
+			[2.5, 0, 24],
+			[2.5, 11.25, 16],
+			[2.5, 0, 24],
+			[2.5, 11.25, 13],
+			[2.5, 0, lasts_until.OFF_SCREEN]
+		]),
+		flight_pair(-8, 252, 0, [
+			[2.5, 0, 52],
+			[2.5, 1.758, 204],
+			[2.5, 0, lasts_until.OFF_SCREEN]
+		])
+	];
 	
 	//bees: peel off, swoop, then swing around underneath the player
 	var bee_swoop = [
@@ -69,6 +129,15 @@ function create_flights() {
 	];
 	global.boss_dive = array_concat([[1.5, 8.4375, 20]], boss_swoop);
 	global.boss_again = array_concat([[1.5, 0.703, 32]], boss_swoop);
+}
+
+/// Makes an entry flight and its mirror image
+/// @return {Array} [from the left, from the right]
+function flight_pair(px, py, start_heading, moves) {
+	return [
+		{x: px, y: py, heading: start_heading, side: 1, moves: moves},
+		{x: room_width - px, y: py, heading: 180 - start_heading, side: -1, moves: moves}
+	];
 }
 
 /// Starts the calling enemy on a flight from where it is now
@@ -114,6 +183,10 @@ function flight_update() {
 			break;
 		case lasts_until.OFF_BOTTOM:
 			finished = real_y > room_height + 12;
+			break;
+		case lasts_until.OFF_SCREEN:
+			finished = real_x < -12 || real_x > room_width + 12 ||
+				real_y < -12 || real_y > room_height + 12;
 			break;
 		default:
 			flight_left--;

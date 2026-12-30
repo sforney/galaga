@@ -16,18 +16,16 @@ if (hp > 0) {
 	alarm_set(2, -1);
 	alarm_set(4, -1);
 	obj_formation.contents[formation_slot] = noone;
-	if(self.cur_state == enemy_state.FORMATION) {
-		obj_game.points += 50;
-	} else {
-		obj_game.points += 100;
-	}
+	score_kill();
+	obj_game.hits++;
 	
 	if audio_is_playing(die_sound) {
 		audio_stop_sound(die_sound);
 	}
 	audio_play_sound(die_sound, 0, false);
 	
-	if(max_health > 1) {
+	if(max_health > 1 && cur_state != enemy_state.FORMATION) {
+		//show 400 once the explosion is over
 		visible = false;
 		alarm_set(3, 60);
 	} else {

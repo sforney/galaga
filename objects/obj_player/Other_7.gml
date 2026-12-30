@@ -15,6 +15,7 @@ if(cur_state == player_state.DYING) {
 		cur_state = player_state.DEAD;
 		visible = false;
 		obj_game.game_over = true;
+		save_high_score();
 	}
 }
 

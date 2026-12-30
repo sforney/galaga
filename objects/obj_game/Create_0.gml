@@ -9,11 +9,12 @@ points = 0;
 game_over = false;
 create_flights();
 
-attack = attack_settings();
-attacking = false; //true once every wave has arrived
-frenzy = false; //true when the last few enemies attack non-stop
-stage_frames = 0;
-launch_timers = [22, 2, 2]; //boss, butterfly, bee
+high_score = load_high_score();
+next_extra_life = 20000;
+message = []; //lines of text for the middle of the screen
+message_timer = 0;
+saved_alarm = -1; //the wave alarm, while the game is paused
+setup_stage(1);
 
 draw_set_font(fnt_joystix);
 instance_create_layer(0, 0, "Instances", obj_game_start);

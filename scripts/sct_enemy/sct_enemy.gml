@@ -131,8 +131,28 @@ function dive_again() {
 	alarm_set(4, 50);
 }
 
+/// Scores a kill. Enemies are worth more when they're not sitting in formation.
+function score_kill() {
+	var resting = cur_state == enemy_state.FORMATION;
+	switch(object_index) {
+		case obj_bee:
+			add_points(resting ? 50 : 100);
+			break;
+		case obj_butterfly:
+			add_points(resting ? 80 : 160);
+			break;
+		case obj_boss:
+			add_points(resting ? 150 : 400);
+			break;
+	}
+}
+
 /// Decides what to do when an entry flight or part of a dive finishes
 function flight_finished() {
+	if(obj_game.challenge) {
+		cur_state = enemy_state.DEAD; //flew away
+		exit;
+	}
 	if(cur_state == enemy_state.DIVE) {
 		if(y > room_height) {
 			//went off the bottom, so come back in at the top above its own column
@@ -194,7 +214,7 @@ function update_attacks() {
 	for(var i = 0; i < 3; i++) {
 		launch_timers[i]--;
 		if(launch_timers[i] <= 0) {
-			if(flying >= attack.max_divers) {
+			if(flying >= (stage_frames > 1920 ? attack.max_divers_late : attack.max_divers)) {
 				launch_timers[i] = 1; //try again next tick
 			} else {
 				launch_timers[i] = frenzy ? 2 : delays[i];
