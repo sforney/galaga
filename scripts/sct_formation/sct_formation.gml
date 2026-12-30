@@ -33,7 +33,7 @@ function formation_spread() {
 		for (var i = 0; i < rows; i++) {
 			for(var j = 0; j < columns; j++) {
 				cur_slot = i * columns + j;
-				var move_x = abs(j - columns/2) * spread_step;
+				var move_x = abs(j - (columns - 1)/2) * spread_step;
 				var move_y = (i + 1) * spread_step;
 				if(j < columns / 2) {
 					//spread left side to the left
@@ -52,7 +52,7 @@ function formation_spread() {
 		for (var i = 0; i < rows; i++) {
 			for(var j = 0; j < columns; j++) {
 				cur_slot = i * columns + j;
-				var move_x = abs(j - columns/2) * spread_step;
+				var move_x = abs(j - (columns - 1)/2) * spread_step;
 				var move_y = (i + 1) * spread_step;
 				if(j < columns / 2) {
 					//spread left side to the left

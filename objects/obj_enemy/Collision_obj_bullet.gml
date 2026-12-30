@@ -1,7 +1,7 @@
 /// @description Insert description here
 // You can write your code in this editor
-if(self.health > 0) {
-	self.health--;
+if(hp > 0) {
+	hp--;
 	if(cur_state == enemy_state.FLYIN || 
 		cur_state == enemy_state.DIVE) {
 		sprite_index = move_hit_sprite;

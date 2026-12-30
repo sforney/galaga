@@ -27,10 +27,15 @@ switch(wave_pattern) {
 		wave_pattern++;
 		break;
 	case 5:
-		var rand = irandom(array_length(obj_formation.contents - 1));
-		var enemy = obj_formation.contents[rand];
-		if(instance_exists(enemy) &&
-			variable_instance_exists(enemy, "cur_state")) {
+		//only living enemies that are sitting in formation can dive
+		var candidates = [];
+		with(obj_enemy) {
+			if(cur_state == enemy_state.FORMATION && hp > 0) {
+				array_push(candidates, id);
+			}
+		}
+		if(array_length(candidates) > 0) {
+			var enemy = candidates[irandom(array_length(candidates) - 1)];
 			enemy.cur_state = enemy_state.START_DIVE;
 		}
 		lock_formation();

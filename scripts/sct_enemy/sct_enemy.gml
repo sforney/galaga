@@ -5,9 +5,9 @@ function animate_enemy(sprite) {
 	var angle = direction;
 	image_speed = 0; //disable animation
 	sprite_index = sprite;
-	if(angle > 0 and angle < 180) {
+	if(angle >= 0 and angle < 180) {
 		image_yscale = 1;
-		if(image_angle > 0 and image_angle < 7.5) {
+		if(angle >= 0 and angle < 7.5) {
 			image_index = 12;
 		} else if(angle >= 7.5 and angle < 22.5) {
 			image_index = 11;
@@ -35,7 +35,7 @@ function animate_enemy(sprite) {
 			image_index = 0;
 		}
 	} else if(angle >= 180 and angle < 360) {
-		image_yscale = -1;	
+		image_yscale = -1;
 		if(angle >= 180 and angle < 187.5) {
 			image_index = 0;
 		} else if(angle >= 187.5 and angle < 202.5) {
@@ -62,7 +62,7 @@ function animate_enemy(sprite) {
 			image_index = 11;
 		}  else if(angle >= 352.5 and angle < 360) {
 			image_index = 12;
-		} 
+		}
 	}
 }
 
@@ -70,7 +70,7 @@ function animate_enemy(sprite) {
 function enter_formation() {
 	//cur_state = enemy_state.FORMATION;
 	x = obj_formation.formation_coords[formation_slot].x_form;
-	y = obj_formation.formation_coords[formation_slot].x_form;
+	y = obj_formation.formation_coords[formation_slot].y_form;
 	var center_image = 6;
 	
 	if(image_index < center_image) {
@@ -93,10 +93,12 @@ function dive_path_create(reverse) {
 		path_add_point(path, x - 32, y - 32, 100);
 		path_add_point(path, x - 64, y, 100);
 	}
+	alarm_set(1, -1); //stop rotating into formation
 	alarm_set(2, 18);
 	alarm_set(4, 36);
 	path_add_point(path, obj_player.x, obj_player.y + 32, 100);
 	cur_path = path;
+	owns_path = true;
 	obj_formation.contents[formation_slot] = -1;
 	path_start(path, 3, path_action_stop, true);	
 }

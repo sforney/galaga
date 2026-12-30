@@ -19,6 +19,16 @@ function path_ended(){
 	}
 }
 
+/// Stops the calling enemy's path. Only deletes it if it was made for this enemy;
+/// the pth_* paths are shared assets and must never be deleted.
+function release_path() {
+	path_end();
+	if(owns_path) {
+		path_delete(cur_path);
+		owns_path = false;
+	}
+}
+
 function path_to_formation(slot) {
 	var path = path_add();
 	path_set_closed(path, false);
@@ -26,6 +36,7 @@ function path_to_formation(slot) {
 	var path_y = obj_formation.formation_coords[slot].y_form;
 	path_add_point(path, x, y, 100);
 	path_add_point(path, path_x, path_y, 100);
+	owns_path = true;
 	path_start(path, 3, path_action_stop, true);
 	return path;
 }

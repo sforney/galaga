@@ -1,14 +1,14 @@
 {
-  "resourceType": "GMPath",
-  "resourceVersion": "1.0",
-  "name": "pth_incoming",
-  "closed": false,
-  "kind": 1,
-  "parent": {
-    "name": "pth_group_incoming",
-    "path": "folders/Paths/pth_group_incoming.yy",
+  "$GMPath":"",
+  "%Name":"pth_incoming",
+  "closed":false,
+  "kind":1,
+  "name":"pth_incoming",
+  "parent":{
+    "name":"pth_group_incoming",
+    "path":"folders/Paths/pth_group_incoming.yy",
   },
-  "points": [
+  "points":[
     {"speed":100.0,"x":190.23506,"y":-51.453644,},
     {"speed":100.0,"x":87.191154,"y":-18.378624,},
     {"speed":100.0,"x":67.21165,"y":63.482418,},
@@ -19,8 +19,10 @@
     {"speed":100.0,"x":145.3359,"y":248.78645,},
     {"speed":100.0,"x":82.29455,"y":259.8227,},
   ],
-  "precision": 4,
-  "tags": [
+  "precision":4,
+  "resourceType":"GMPath",
+  "resourceVersion":"2.0",
+  "tags":[
     "incoming",
   ],
 }

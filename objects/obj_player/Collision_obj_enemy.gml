@@ -1,2 +1,2 @@
 /// @description Destroy player on collision
-player_destroy();
+//Handled in obj_enemy's collision event with obj_player
