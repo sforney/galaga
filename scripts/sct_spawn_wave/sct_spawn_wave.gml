@@ -1,17 +1,19 @@
 /// @param {Asset.GMObject} type Object of enemy to spawn
 /// @param {Real} number Number of enemies to spawn
-/// @param {Asset.GMPath} path The path the spawned enemies should take
-function spawn_wave(type, number, path) {
+/// @param {Struct} path The entry flight the spawned enemies should take
+/// @param {Real} breakaways Extra enemies that swoop at the player and leave
+function spawn_wave(type, number, path, breakaways = 0) {
 	var instance = instance_create_layer(0, 0, "Instances", obj_wave_spawner, 
-	{number: number, path: path, spawn_obj: type});
+	{number: number, path: path, spawn_obj: type, breakaways: breakaways});
 }
 
 /// @param {Asset.GMObject} type Object of enemy to spawn
 /// @param {Real} number Number of enemies to spawn
-/// @param {Asset.GMPath} path The path the spawned enemies should take
-function spawn_mixed_wave(type, number, path) {
+/// @param {Struct} path The entry flight the spawned enemies should take
+/// @param {Real} breakaways Extra enemies that swoop at the player and leave
+function spawn_mixed_wave(type, number, path, breakaways = 0) {
 	var instance = instance_create_layer(0, 0, "Instances", obj_wave_spawner, 
-	{number: number, path: path, spawn_obj: type, mixed: true});
+	{number: number, path: path, spawn_obj: type, mixed: true, breakaways: breakaways});
 }
 
 /// Launches one of the five waves of a stage
@@ -26,49 +28,50 @@ function spawn_stage_wave(stage, wave) {
 	//the arcade cycles through three styles of entry
 	var normal_stage = stage - (stage + 1) div 4; //leaves out the challenging stages
 	var style = string_char_at("ABABACBACBACBACBA", (normal_stage - 1) % 17 + 1);
+	var extras = count_breakaways(normal_stage, wave); //waves in pairs get half each
 	//waves come from the top, left, right, top and top
 	switch(style) {
 		case "A": //single file
 			switch(wave) {
 				case 0:
-					spawn_wave(obj_bee, 4, global.entry_top[1]);
-					spawn_wave(obj_butterfly, 4, global.entry_top[0]);
+					spawn_wave(obj_bee, 4, global.entry_top[1], extras / 2);
+					spawn_wave(obj_butterfly, 4, global.entry_top[0], extras / 2);
 					break;
 				case 1:
-					spawn_mixed_wave(obj_butterfly, 8, global.entry_side[0]);
+					spawn_mixed_wave(obj_butterfly, 8, global.entry_side[0], extras);
 					break;
 				case 2:
-					spawn_wave(obj_butterfly, 8, global.entry_side[1]);
+					spawn_wave(obj_butterfly, 8, global.entry_side[1], extras);
 					break;
 				case 3:
-					spawn_wave(obj_bee, 8, global.entry_top[1]);
+					spawn_wave(obj_bee, 8, global.entry_top[1], extras);
 					break;
 				case 4:
-					spawn_wave(obj_bee, 8, global.entry_top[0]);
+					spawn_wave(obj_bee, 8, global.entry_top[0], extras);
 					break;
 			}
 			break;
 		case "B": //two abreast
 			switch(wave) {
 				case 0:
-					spawn_wave(obj_bee, 4, global.entry_top_inside[1]);
-					spawn_wave(obj_butterfly, 4, global.entry_top_inside[0]);
+					spawn_wave(obj_bee, 4, global.entry_top_inside[1], extras / 2);
+					spawn_wave(obj_butterfly, 4, global.entry_top_inside[0], extras / 2);
 					break;
 				case 1:
-					spawn_wave(obj_boss, 4, global.entry_side_outside[0]);
-					spawn_wave(obj_butterfly, 4, global.entry_side_inside[0]);
+					spawn_wave(obj_boss, 4, global.entry_side_outside[0], extras / 2);
+					spawn_wave(obj_butterfly, 4, global.entry_side_inside[0], extras / 2);
 					break;
 				case 2:
-					spawn_wave(obj_butterfly, 4, global.entry_side_outside[1]);
-					spawn_wave(obj_butterfly, 4, global.entry_side_inside[1]);
+					spawn_wave(obj_butterfly, 4, global.entry_side_outside[1], extras / 2);
+					spawn_wave(obj_butterfly, 4, global.entry_side_inside[1], extras / 2);
 					break;
 				case 3:
-					spawn_wave(obj_bee, 4, global.entry_top_inside[1]);
-					spawn_wave(obj_bee, 4, global.entry_top_outside[1]);
+					spawn_wave(obj_bee, 4, global.entry_top_inside[1], extras / 2);
+					spawn_wave(obj_bee, 4, global.entry_top_outside[1], extras / 2);
 					break;
 				case 4:
-					spawn_wave(obj_bee, 4, global.entry_top_inside[0]);
-					spawn_wave(obj_bee, 4, global.entry_top_outside[0]);
+					spawn_wave(obj_bee, 4, global.entry_top_inside[0], extras / 2);
+					spawn_wave(obj_bee, 4, global.entry_top_outside[0], extras / 2);
 					break;
 			}
 			break;
@@ -76,10 +79,30 @@ function spawn_stage_wave(stage, wave) {
 			var kinds = [obj_bee, obj_boss, obj_butterfly, obj_bee, obj_bee];
 			var others = [obj_butterfly, obj_butterfly, obj_butterfly, obj_bee, obj_bee];
 			var flights = (wave == 1 || wave == 2) ? global.entry_side : global.entry_top;
-			spawn_wave(kinds[wave], 4, flights[0]);
-			spawn_wave(others[wave], 4, flights[1]);
+			spawn_wave(kinds[wave], 4, flights[0], extras / 2);
+			spawn_wave(others[wave], 4, flights[1], extras / 2);
 			break;
 	}
+}
+
+/// How many extra enemies swoop out of a wave. They start at stage 4.
+/// @param {Real} normal_stage The stage number, not counting challenging stages
+/// @param {Real} wave Which wave, 0 to 4
+function count_breakaways(normal_stage, wave) {
+	//how many the arcade uses: 0 none, 1 a few, 2 some, 3 lots
+	var amount = 3;
+	if(normal_stage <= 17) {
+		amount = real(string_char_at("00110122120233333", normal_stage));
+	}
+	switch(amount) {
+		case 1:
+			return (wave == 1 || wave == 2) ? 0 : 2; //only the waves from the top
+		case 2:
+			return 2;
+		case 3:
+			return 4;
+	}
+	return 0;
 }
 
 /// Launches one wave of a challenging stage
@@ -279,4 +302,47 @@ function report_slow_frame() {
 			", explosions " + string(instance_number(obj_enemy_explosion)) +
 			", working time " + string(1000 / max(1, fps_real)) + " ms");
 	}
+}
+
+/// Leaves the title screen and starts the first stage. Call from obj_game.
+function start_game() {
+	title = false;
+	with(obj_player) {
+		cur_state = player_state.ALIVE;
+		visible = true;
+	}
+	//plays the opening music and shows "PLAYER 1" until it finishes
+	instance_create_layer(0, 0, "Instances", obj_game_start);
+	alarm_set(0, 540);
+}
+
+/// Draws the title and what each enemy is worth
+function draw_title() {
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_middle);
+	draw_set_color(c_aqua);
+	draw_text_transformed(122, 72, "GALAGA", 4, 4, 0);
+	
+	draw_set_color(c_white);
+	draw_text(116, 116, "RESTING");
+	draw_text(176, 116, "FLYING");
+	var wing = (title_frames div 30) % 2; //flap twice a second, like the formation
+	var kinds = [spr_bee_idle, spr_butterfly_idle, spr_boss_idle];
+	var resting = ["50", "80", "150"];
+	var flying = ["100", "160", "400"];
+	for(var i = 0; i < 3; i++) {
+		var row_y = 138 + 20 * i;
+		draw_sprite(kinds[i], wing, 62, row_y);
+		draw_text(116, row_y, resting[i]);
+		draw_text(176, row_y, flying[i]);
+	}
+	
+	//blink the prompt
+	if(title_frames % 60 < 40) {
+		draw_set_color(c_yellow);
+		draw_text(122, 218, "PRESS ENTER TO START");
+	}
+	draw_set_color(c_white);
+	draw_text(122, 246, "ARROWS MOVE   SPACE FIRES");
+	draw_text(122, 260, "ESC PAUSES");
 }

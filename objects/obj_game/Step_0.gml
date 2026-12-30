@@ -4,6 +4,14 @@ if(isPaused) {
 	exit;
 }
 
+if(title) {
+	title_frames++;
+	if(keyboard_check_pressed(vk_enter)) {
+		start_game();
+	}
+	exit;
+}
+
 if(game_over && keyboard_check_pressed(vk_enter)) {
 	audio_stop_all();
 	room_restart();

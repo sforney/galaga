@@ -170,7 +170,7 @@ function score_kill() {
 
 /// Decides what to do when an entry flight or part of a dive finishes
 function flight_finished() {
-	if(obj_game.challenge) {
+	if(obj_game.challenge || breaking_away) {
 		cur_state = enemy_state.DEAD; //flew away
 		exit;
 	}

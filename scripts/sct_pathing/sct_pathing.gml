@@ -10,7 +10,8 @@ enum lasts_until {
 	OFF_BOTTOM = -2, //below the bottom of the screen
 	AIMED = -3, //turning time depends on where the player is
 	OFF_SCREEN = -4, //past any edge of the screen
-	IN_BEAM_RANGE = -5 //low enough for a boss to use its beam
+	IN_BEAM_RANGE = -5, //low enough for a boss to use its beam
+	AT_PLAYER = -6 //turning time for a breakaway, from a list in the move
 }
 
 /// Sets up every flight in the game. Turns are written for the left side; the
@@ -18,11 +19,17 @@ enum lasts_until {
 function create_flights() {
 	//entry flights: each is a pair, [from the left, from the right]
 	//down from the top, across the screen, then loop back up
+	//the second list is how a breakaway carries on instead of joining the formation
 	global.entry_top = flight_pair(106, -8, 270, [
 		[2.5, 0, 8],
 		[2.5, 2.109, 22],
 		[2.5, 0, 25],
 		[2.5, -5.625, 38]
+	], 3, [
+		[2.5, -5.625, 38],
+		[2.5, 7.031, 19],
+		[2.5, 7.031, lasts_until.AT_PLAYER, [13, 11, 10, 8, 6, 4, 3, 1]],
+		[2.5, -0.352, lasts_until.OFF_SCREEN]
 	]);
 	//in from the side, climbing, then one full loop
 	global.entry_side = flight_pair(-8, 252, 0, [
@@ -31,6 +38,11 @@ function create_flights() {
 		[2.5, 1.055, 27],
 		[2.5, 2.8125, 15],
 		[2.5, 7.734, 49]
+	], 4, [
+		[2.5, 7.734, 22],
+		[2.5, 7.734, lasts_until.AT_PLAYER, [13, 12, 10, 8, 6, 4, 3, 1]],
+		[2.5, -1.406, 48],
+		[2.5, 0, lasts_until.OFF_SCREEN]
 	]);
 	
 	//the same two flights for enemies flying two abreast, one on the inside of the
@@ -40,12 +52,24 @@ function create_flights() {
 		[3, 2.109, 24],
 		[2.5, 0, 24],
 		[2.5, -5.625, 40]
+	], 3, [
+		[2.5, -5.625, 32],
+		[2.5, 5.625, 13],
+		[2.5, 5.625, lasts_until.AT_PLAYER, [26, 24, 21, 16, 12, 8, 5, 3]],
+		[2.5, -0.703, 48],
+		[2.5, 0, lasts_until.OFF_SCREEN]
 	]);
 	global.entry_top_outside = flight_pair(106, -8, 270, [
 		[2.5, 0, 8],
 		[2.5, 2.109, 24],
 		[2.5, 0, 24],
 		[4, -5.625, 40]
+	], 3, [
+		[4, -5.625, 38],
+		[2.5, 5.625, 11],
+		[2.5, 5.625, lasts_until.AT_PLAYER, [34, 32, 30, 27, 24, 21, 18, 16]],
+		[2.5, -0.703, 48],
+		[2.5, 0, lasts_until.OFF_SCREEN]
 	]);
 	global.entry_side_outside = flight_pair(-8, 252, 0, [
 		[2.5, 0, 4],
@@ -53,12 +77,23 @@ function create_flights() {
 		[3, 1.406, 16],
 		[2.5, 2.8125, 10],
 		[4, 7.734, 50]
+	], 4, [
+		[4, 7.734, 24],
+		[4, 7.734, lasts_until.AT_PLAYER, [12, 11, 10, 8, 6, 4, 2, 1]],
+		[2.5, -0.703, 48],
+		[2.5, 0, lasts_until.OFF_SCREEN]
 	]);
 	global.entry_side_inside = flight_pair(-8, 236, 0, [
 		[2.5, 0, 4],
 		[2.5, 1.055, 32],
 		[2.5, 2.8125, 15],
 		[2.5, 7.734, 50]
+	], 3, [
+		[2.5, 7.734, 19],
+		[2.5, 7.734, lasts_until.AT_PLAYER, [13, 12, 11, 9, 7, 5, 3, 2]],
+		[2.5, 0.703, 32],
+		[2.5, -1.406, 18],
+		[2.5, 0, lasts_until.OFF_SCREEN]
 	]);
 	
 	//challenging stages: fly through without stopping
@@ -133,11 +168,18 @@ function create_flights() {
 }
 
 /// Makes an entry flight and its mirror image
+/// @param {Real} keep How many of the moves a breakaway shares before it peels off
+/// @param {Array} breakaway The moves a breakaway makes from then on
 /// @return {Array} [from the left, from the right]
-function flight_pair(px, py, start_heading, moves) {
+function flight_pair(px, py, start_heading, moves, keep = 0, breakaway = []) {
+	var leaving = [];
+	for(var i = 0; i < keep; i++) {
+		array_push(leaving, moves[i]);
+	}
+	leaving = array_concat(leaving, breakaway);
 	return [
-		{x: px, y: py, heading: start_heading, side: 1, moves: moves},
-		{x: room_width - px, y: py, heading: 180 - start_heading, side: -1, moves: moves}
+		{x: px, y: py, heading: start_heading, side: 1, moves: moves, leaving: leaving},
+		{x: room_width - px, y: py, heading: 180 - start_heading, side: -1, moves: moves, leaving: leaving}
 	];
 }
 
@@ -167,6 +209,10 @@ function flight_next_move() {
 		var ahead = (obj_player.x - real_x) * flight_side;
 		var frames = [65, 61, 56, 52, 42, 40, 38, 36];
 		flight_left = frames[clamp(floor((ahead + 96) / 24), 0, 7)];
+	} else if(flight_left == lasts_until.AT_PLAYER) {
+		//the nearer the player is to the side it came from, the longer it turns
+		var reach = (flight_side == 1) ? 257 - obj_player.x : obj_player.x + 13;
+		flight_left = flight[flight_index][3][clamp(reach div 30, 1, 8) - 1];
 	}
 }
 

@@ -1,5 +1,5 @@
 /// @description Pause or carry on
-if(game_over) {
+if(game_over || title) {
 	exit;
 }
 isPaused = !isPaused;

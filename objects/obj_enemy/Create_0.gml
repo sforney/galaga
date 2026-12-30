@@ -17,7 +17,7 @@ lead_side = 0; //which way to peel off when following, or 0 to choose
 //cur_path is one of the entry flights from create_flights()
 x = cur_path.x;
 y = cur_path.y;
-flight_start(cur_path.moves, cur_path.heading, cur_path.side);
+flight_start(breaking_away ? cur_path.leaving : cur_path.moves, cur_path.heading, cur_path.side);
 
 
 

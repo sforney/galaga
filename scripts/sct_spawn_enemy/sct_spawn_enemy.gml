@@ -3,7 +3,7 @@
 /// @return {Id.Instance} Returns the created enemy
 function spawn_enemy(enemy){
 	var slot = get_next_slot(enemy); 
-	var instance = instance_create_layer(x, y, "Instances", enemy, {cur_path : path, formation_slot : slot});
+	var instance = instance_create_layer(x, y, "Instances", enemy, {cur_path : path, formation_slot : slot, breaking_away : false});
 	obj_game.enemies[slot] = instance;
 	return instance;
 }
@@ -30,4 +30,11 @@ function get_next_slot(enemy_type) {
 		default:
 	}
 	return result;
+}
+
+/// Spawns an extra enemy that swoops at the player and leaves instead of joining the
+/// formation. Slot 0 is never used by anyone else.
+function spawn_breakaway(enemy) {
+	instance_create_layer(x, y, "Instances", enemy,
+		{cur_path : path, formation_slot : 0, breaking_away : true});
 }

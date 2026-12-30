@@ -14,7 +14,7 @@ next_extra_life = 20000;
 message = []; //lines of text for the middle of the screen
 message_timer = 0;
 saved_alarm = -1; //the wave alarm, while the game is paused
-setup_stage(1);
+setup_stage(4);
 
 boss_launches = 0;
 loose_ship = undefined; //a captured ship whose boss has been shot
@@ -27,5 +27,13 @@ repeat(86) {
 }
 
 draw_set_font(fnt_joystix);
-instance_create_layer(0, 0, "Instances", obj_game_start);
-alarm_set(0, 540);
+draw_set_halign(fa_center);
+draw_set_valign(fa_middle);
+
+//the title screen shows until the player presses Enter (see start_game)
+title = true;
+title_frames = 0;
+with(obj_player) {
+	cur_state = player_state.DEAD;
+	visible = false;
+}

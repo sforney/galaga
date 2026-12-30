@@ -6,6 +6,11 @@ draw_text(120, 10, "HIGH SCORE");
 draw_set_color(c_white);
 draw_text(25, 20, points);
 draw_text(120, 20, high_score);
+if(title) {
+	draw_title();
+	exit;
+}
+
 for(var i = 0; i < min(lives - 1, 6); i++) {
 	draw_sprite(spr_player_ship, -1, 15 + (16 * i), 280);
 }
