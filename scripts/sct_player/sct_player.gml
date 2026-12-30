@@ -40,11 +40,12 @@ function player_next_life() {
 		lives--;
 	}
 	if(lives > 0) {
-		//respawn at the starting position
+		//update_restart brings the next ship out once the enemies have gone home
 		x = xstart;
 		y = ystart;
-		visible = true;
-		cur_state = player_state.ALIVE;
+		visible = false;
+		cur_state = player_state.WAITING;
+		obj_game.restart_timer = 120;
 	} else {
 		//hide rather than destroy, because enemies still aim at obj_player
 		cur_state = player_state.DEAD;
@@ -75,5 +76,43 @@ function check_second_ship() {
 	}
 	if(struck) {
 		player_hit(true);
+	}
+}
+
+/// @return {Bool} True between losing a ship and the next one being ready
+function player_is_restarting() {
+	return obj_player.cur_state == player_state.DYING || obj_player.cur_state == player_state.WAITING;
+}
+
+/// Shows READY after a ship is lost. The next ship appears once every enemy is back in
+/// formation, and the action starts again soon after. Runs once per frame from obj_game.
+function update_restart() {
+	if(obj_player.cur_state != player_state.WAITING) {
+		exit;
+	}
+	if(waves_done && !instance_exists(obj_enemy)) {
+		restart_timer = 1; //that was the last enemy, so go straight on to the next stage
+	} else if(message_timer <= 1) {
+		show_message_lines(["READY"], 2);
+	}
+	
+	if(restart_timer == 80) {
+		var flying = instance_exists(obj_wave_spawner);
+		with(obj_enemy) {
+			if(hp > 0 && cur_state != enemy_state.FORMATION) {
+				flying = true;
+			}
+		}
+		if(flying) {
+			exit;
+		}
+		obj_player.visible = true; //it can move now, but not shoot yet
+	}
+	restart_timer--;
+	if(restart_timer <= 0) {
+		with(obj_player) {
+			visible = true;
+			cur_state = player_state.ALIVE;
+		}
 	}
 }

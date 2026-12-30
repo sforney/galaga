@@ -302,7 +302,7 @@ function update_attacks() {
 		}
 	}
 	enemies_left = alive;
-	frenzy = !game_over && attacking && alive <= attack.frenzy_at;
+	frenzy = !game_over && attacking && !player_is_restarting() && alive <= attack.frenzy_at;
 	
 	if(!attacking || game_over || obj_player.cur_state != player_state.ALIVE ||
 		stage_frames % 16 != 0) {
@@ -422,7 +422,7 @@ function update_special() {
 			if(found != noone) {
 				flasher = found;
 				special_timer = 63;
-				play_special_sound();
+				play_flashing_sound();
 			}
 		}
 		exit;
@@ -435,13 +435,11 @@ function update_special() {
 	if(!ready) {
 		special_timer = -1; //shot in time
 		flasher = noone;
-		stop_special_sound();
 		exit;
 	}
 	special_timer--;
 	flasher.image_blend = ((special_timer div 16) % 2 == 0) ? c_red : c_white;
 	if(special_timer == 0) {
-		stop_special_sound();
 		if(obj_player.cur_state != player_state.ALIVE) {
 			special_timer = 31; //wait for the player to come back
 			exit;

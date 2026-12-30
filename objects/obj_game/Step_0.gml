@@ -17,6 +17,7 @@ if(game_over && keyboard_check_pressed(vk_enter)) {
 	room_restart();
 }
 
+update_restart();
 if(wave_pattern > 0) {
 	update_attacks();
 	update_special();

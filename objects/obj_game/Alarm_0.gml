@@ -1,6 +1,7 @@
 /// @description Launch the next wave
 //wait until the last wave has finished flying in
-var arriving = instance_exists(obj_wave_spawner) ||
+//or until the player has a ship again
+var arriving = instance_exists(obj_wave_spawner) || player_is_restarting() ||
 	(!is_undefined(loose_ship) && loose_ship.returning);
 with(obj_enemy) {
 	if(hp > 0 && (cur_state == enemy_state.FLYIN ||

@@ -277,7 +277,7 @@ function add_points(amount) {
 		high_score = max(high_score, points);
 		while(points >= next_extra_life) {
 			lives++;
-			audio_play_sound(snd_extra_life, 1, false);
+			play_extra_life_sound();
 			next_extra_life += (next_extra_life == 20000) ? 50000 : 70000;
 		}
 	}
@@ -450,10 +450,29 @@ function stop_beam_sound() {
 	obj_game.beam_clip = -1;
 }
 
-/// An enemy flashing before it turns into scorpions: 27.04 to 27.58 seconds
+/// The jingle for an extra life (see ARCADE_JINGLES)
+function play_extra_life_sound() {
+	if(ARCADE_JINGLES) {
+		audio_play_sound(snd_extra_life, 1, false);
+	} else {
+		play_special_sound();
+	}
+}
+
+/// The jingle for an enemy that starts flashing
+function play_flashing_sound() {
+	if(ARCADE_JINGLES) {
+		play_special_sound();
+	} else {
+		audio_play_sound(snd_extra_life, 1, false);
+	}
+}
+
+/// The jingle at 27.04 to 27.58 seconds
 function play_special_sound() {
 	stop_clip(obj_game.special_clip);
 	obj_game.special_clip = play_clip(27.04, 0.5);
+	obj_game.special_clip_left = 60;
 }
 
 function stop_special_sound() {
@@ -477,7 +496,7 @@ function play_formation_sound(spreading) {
 	with(obj_game) {
 		stop_clip(formation_clip);
 		formation_clip = -1;
-		if(attacking && !frenzy && !game_over) {
+		if(attacking && !game_over && enemies_left > attack.frenzy_at) {
 			formation_clip = play_clip(spreading ? 35 : 32.89, 0.3);
 		}
 	}
@@ -490,6 +509,12 @@ function update_clips() {
 		if(dive_clip_left == 0) {
 			stop_clip(dive_clip);
 			dive_clip = -1;
+		}
+	}
+	if(special_clip_left > 0) {
+		special_clip_left--;
+		if(special_clip_left == 0) {
+			stop_special_sound();
 		}
 	}
 	//the hum stops when the last few enemies attack non-stop

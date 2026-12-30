@@ -15,7 +15,7 @@ next_extra_life = 20000;
 message = []; //lines of text for the middle of the screen
 message_timer = 0;
 saved_alarm = -1; //the wave alarm, while the game is paused
-setup_stage(8);
+setup_stage(1);
 
 boss_launches = 0;
 loose_ship = undefined; //a captured ship whose boss has been shot
@@ -23,8 +23,10 @@ loose_ship = undefined; //a captured ship whose boss has been shot
 beam_clip = -1;
 dive_clip = -1;
 special_clip = -1;
+special_clip_left = 0;
 dive_clip_left = 0; //frames until it has to stop
 formation_clip = -1;
+restart_timer = 0; //counts down to the next ship after one is lost
 stray_ship = false; //true once one has got away, until it comes back
 popups = []; //points shown where something was shot
 

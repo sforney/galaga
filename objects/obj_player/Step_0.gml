@@ -1,6 +1,6 @@
 /// @description Insert description here
 // You can write your code in this editor
-if(cur_state == player_state.ALIVE) {
+if(cur_state == player_state.ALIVE || (cur_state == player_state.WAITING && visible)) {
 	if keyboard_check(vk_left) {
 		x -= 2;
 	} else if keyboard_check(vk_right) {
